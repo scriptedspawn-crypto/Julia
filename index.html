@@ -1,140 +1,375 @@
-<!doctype html>
-<meta charset="utf-8">
-<title>Julia</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6750a4">
+<meta name="description" content="Julia - Your personal AI assistant">
+<link rel="manifest" href="./manifest.json">
+<title>Julia AI</title>
+
 <style>
-:root{--bg:#eef2ff;--card:#fff;--ink:#17163a;--me:#4b3fe4;--line:#c9cff2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11102b;--card:#1e1c45;--ink:#eef0ff;--me:#6a5cff;--line:#3a376e;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#11102b;--card:#1e1c45;--ink:#eef0ff;--me:#6a5cff;--line:#3a376e;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;overflow:hidden}
-footer{flex:none}
-header{max-height:60%;overflow-y:auto;flex:none}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;max-width:640px;margin:auto}
-header,footer{padding:10px 14px}
-h1{font-size:1.5rem;margin:0}
-summary{cursor:pointer}
-label{display:block;margin-top:8px}
-input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
-details input,details select{width:100%}
-#log{flex:1;min-height:0;overflow-y:auto;padding:0 14px;display:flex;flex-direction:column;gap:8px}
-.m{background:var(--card);padding:10px 14px;border-radius:16px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
-.me{align-self:flex-end;background:var(--me);color:#fff}
-.m a{display:block;color:inherit}
-footer{display:flex;gap:6px}
-#box{flex:1;min-width:0}
+body{
+  margin:0;font-family:Arial,sans-serif;
+  background:#f3f0fa;color:#24212b;
+  height:100dvh;display:flex;flex-direction:column
+}
+header{
+  background:#6750a4;color:white;padding:16px;
+  display:flex;justify-content:space-between;align-items:center
+}
+header h1{margin:0;font-size:23px}
+header button{
+  background:#ffffff25;color:white;border:0;
+  padding:9px 12px;border-radius:10px
+}
+#chat{
+  flex:1;overflow-y:auto;padding:15px;
+  display:flex;flex-direction:column;gap:12px
+}
+.message{
+  max-width:88%;padding:12px 15px;
+  border-radius:17px;line-height:1.45;
+  overflow-wrap:anywhere;white-space:pre-wrap
+}
+.user{align-self:flex-end;background:#6750a4;color:white}
+.julia{align-self:flex-start;background:white;color:#24212b}
+.sources{font-size:13px;margin-top:10px}
+.sources a{display:block;color:#6750a4;margin-top:6px}
+#typing{font-size:13px;color:#777;padding:0 16px 8px}
+footer{background:white;padding:12px;display:flex;gap:8px}
+footer input{
+  flex:1;min-width:0;padding:13px;
+  border:1px solid #ccc;border-radius:22px;font-size:16px
+}
+button{cursor:pointer}
+footer button{
+  border:0;background:#6750a4;color:white;
+  border-radius:22px;padding:0 15px;font-size:16px
+}
+#settings{
+  display:none;background:white;padding:15px;
+  border-top:1px solid #ddd;max-height:48vh;overflow:auto
+}
+#settings label{display:block;margin-top:12px;font-size:14px}
+#settings input,#settings select{
+  width:100%;padding:10px;margin-top:5px;
+  border:1px solid #ccc;border-radius:8px
+}
+.action{
+  background:#6750a4;color:white;border:0;
+  padding:10px 14px;border-radius:9px;margin-top:12px
+}
+.small{font-size:12px;color:#777;text-align:center;padding:5px}
 </style>
+</head>
+
+<body>
 <header>
-<h1 id="title">Julia</h1>
-<details><summary>Change name and voice</summary>
-<label>Name <input id="name" value="Julia" maxlength="30"></label>
-<label>Personality <input id="vibe" value="friendly, funny and helpful" maxlength="200"></label>
-<label>Voice <select id="voice"></select></label>
-<label>Pitch <input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1"></label>
-<label>Speed <input id="rate" type="range" min="0.7" max="1.5" step="0.1" value="1"></label>
-<label><input id="aloud" type="checkbox" checked style="width:auto"> Read replies aloud</label>
-<button id="test">Test voice</button> <button id="clear">Clear chat</button>
-</details>
+  <h1 id="heading">Julia</h1>
+  <button onclick="toggleSettings()">⚙ Settings</button>
 </header>
-<div id="log" aria-live="polite"></div>
+
+<main id="chat">
+  <div class="message julia">
+    Hi! I'm Julia. 😊 What would you like to talk about?
+  </div>
+</main>
+
+<div id="typing"></div>
+
+<section id="settings">
+  <h3>Julia's Settings</h3>
+
+  <label>Assistant name
+    <input id="assistantName" value="Julia">
+  </label>
+
+  <label>Personality
+    <select id="personality">
+      <option value="friendly">Friendly</option>
+      <option value="professional">Professional</option>
+      <option value="funny">Funny</option>
+      <option value="smart">Smart and detailed</option>
+      <option value="sweet">Kind and supportive</option>
+    </select>
+  </label>
+
+  <label>Voice
+    <select id="voice"></select>
+  </label>
+
+  <label>Voice speed
+    <input id="rate" type="range" min="0.7" max="1.5" step="0.1" value="1">
+  </label>
+
+  <label>Voice pitch
+    <input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1">
+  </label>
+
+  <label>
+    <input id="speak" type="checkbox" checked style="width:auto">
+    Read replies aloud
+  </label>
+
+  <button class="action" onclick="saveSettings()">Save settings</button>
+  <button class="action" onclick="testVoice()">Test voice</button>
+  <button class="action" onclick="clearChat()">Clear chat</button>
+</section>
+
 <footer>
-<button id="mic" hidden>Talk</button>
-<input id="box" enterkeyhint="send" autocomplete="off" placeholder="Message" aria-label="Message">
-<button id="send">Send</button>
+  <button onclick="startListening()" title="Speak">🎤</button>
+  <input id="question" placeholder="Message Julia..." autocomplete="off">
+  <button onclick="sendMessage()">Send</button>
 </footer>
+
+<div class="small">Julia AI Assistant</div>
+
 <script>
-const $=id=>document.getElementById(id), fields=['name','vibe','voice','pitch','rate','aloud'];
-let saved={}, chat=[], busy=false;
-try{saved=JSON.parse(localStorage.getItem('julia'))||{}}catch(e){}
-chat=saved.chat||[];
-function save(){
-  const s={chat:chat.slice(-30)};
-  fields.forEach(f=>s[f]=f==='aloud'?$(f).checked:$(f).value);
-  if(!s.voice)s.voice=saved.voice;
-  saved=s;
-  try{localStorage.setItem('julia',JSON.stringify(s))}catch(e){}
-  $('title').textContent=$('name').value||'Julia';
-}
-fields.forEach(f=>{if(saved[f]!==undefined)f==='aloud'?$(f).checked=saved[f]:$(f).value=saved[f]});
-$('title').textContent=$('name').value;
-const synth=window.speechSynthesis;
-function voices(){
-  if(!synth)return;
-  $('voice').replaceChildren(...synth.getVoices().map(v=>new Option(v.name+' ('+v.lang+')',v.name)));
-  const pick=synth.getVoices().find(v=>v.name===saved.voice);
-  if(pick)$('voice').value=pick.name;
-}
-if(synth){voices();synth.onvoiceschanged=voices}
-function speak(t){
-  if(!synth)return;
-  synth.cancel();
-  const u=new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,''));
-  const v=synth.getVoices().find(v=>v.name===$('voice').value);
-  if(v){u.voice=v;u.lang=v.lang}
-  u.pitch=+$('pitch').value;u.rate=+$('rate').value;
-  synth.speak(u);
-}
-function bubble(text,mine){
-  const d=document.createElement('div');
-  d.className='m'+(mine?' me':'');d.textContent=text;
-  $('log').append(d);$('log').scrollTop=1e9;return d;
-}
-chat.forEach(m=>bubble(m.content,m.role==='user'));
-if(!chat.length)bubble('Hi! Say something, or open “Change name and voice” to make me yours.');
-const jokes=['Why did the scarecrow win an award? He was outstanding in his field.','What do you call a fish with no eyes? A fsh.','Why did the bicycle fall over? It was two tired.'];
-async function answer(q){
-  const t=q.toLowerCase().trim().replace(/[?!.]+$/,'');
-  const math=t.replace(/^(what is|what's|what’s|calculate)\s+/,'').replace(/times|x/g,'*').replace(/plus/g,'+').replace(/minus/g,'-').replace(/divided by/g,'/');
-  if(/^[\d\s.+\-*\/()]+$/.test(math)&&/\d\s*[+\-*\/]/.test(math)){
-    try{return {text:'That’s '+Function('return '+math)()}}catch(e){return {text:'I couldn’t work that out.'}}
+const chat = document.getElementById("chat");
+const question = document.getElementById("question");
+const typing = document.getElementById("typing");
+
+let history = JSON.parse(localStorage.getItem("juliaHistory") || "[]");
+let voices = [];
+
+const settings = {
+  name: localStorage.getItem("juliaName") || "Julia",
+  personality: localStorage.getItem("juliaPersonality") || "friendly",
+  rate: localStorage.getItem("juliaRate") || "1",
+  pitch: localStorage.getItem("juliaPitch") || "1",
+  speak: localStorage.getItem("juliaSpeak") !== "false",
+  voice: localStorage.getItem("juliaVoice") || ""
+};
+
+document.getElementById("assistantName").value = settings.name;
+document.getElementById("personality").value = settings.personality;
+document.getElementById("rate").value = settings.rate;
+document.getElementById("pitch").value = settings.pitch;
+document.getElementById("speak").checked = settings.speak;
+document.getElementById("heading").textContent = settings.name;
+
+function addMessage(text, who, sources = []) {
+  const bubble = document.createElement("div");
+  bubble.className = "message " + who;
+
+  const content = document.createElement("div");
+  content.textContent = text;
+  bubble.appendChild(content);
+
+  if (sources.length) {
+    const sourceBox = document.createElement("div");
+    sourceBox.className = "sources";
+    sourceBox.textContent = "Related sources:";
+
+    sources.forEach(source => {
+      const link = document.createElement("a");
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = source.name;
+      sourceBox.appendChild(link);
+    });
+
+    bubble.appendChild(sourceBox);
   }
-  if(/^(hi|hello|hey)\b/.test(t))return {text:'Hey! What’s up?'};
-  if(t.includes('your name'))return {text:'I’m '+$('name').value+'.'};
-  if(t.includes('joke'))return {text:jokes[Math.floor(Math.random()*jokes.length)]};
-  if(/\bwhat time\b/.test(t))return {text:'It’s '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
-  if(/\b(what day|what's the date|what is the date)\b/.test(t))return {text:'Today is '+new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})};
-  const topic=t.replace(/^(who|what|where|when)('s|’s| is| are| was| were)\s+(an? |the )?/,'');
-  try{
-    const res=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&gsrsearch='+encodeURIComponent(topic));
-    const page=Object.values((await res.json()).query.pages)[0];
-    return {text:'From Wikipedia, on '+page.title+': '+page.extract,url:'https://en.wikipedia.org/?curid='+page.pageid};
-  }catch(e){return {text:'I couldn’t find that. Try Google.',url:'https://www.google.com/search?q='+encodeURIComponent(q)}}
+
+  chat.appendChild(bubble);
+  chat.scrollTop = chat.scrollHeight;
 }
-async function send(){
-  const text=$('box').value.trim();
-  if(!text||busy)return;
-  busy=true;$('box').value='';bubble(text,true);
-  const out=bubble('Thinking…');
-  const r=await answer(text);
-  out.textContent=r.text;
-  if(r.url){const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener';a.textContent='Read more';out.append(a)}
-  chat.push({role:'user',content:text},{role:'assistant',content:r.text});
-  save();
-  if($('aloud').checked)speak(r.text);
-  busy=false;$('log').scrollTop=1e9;
+
+function saveHistory() {
+  localStorage.setItem("juliaHistory", JSON.stringify(history));
 }
-$('send').onclick=send;
-function down(){$('log').scrollTop=$('log').scrollHeight}
-function fit(){
-  const v=window.visualViewport;
-  if(v){document.body.style.height=v.height+'px';document.body.style.top=v.offsetTop+'px'}
-  down();
+
+function loadHistory() {
+  history.forEach(item => addMessage(item.text, item.who));
 }
-if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
-$('box').onfocus=()=>{document.querySelector('details').open=false;setTimeout(fit,300)};
-fit();
-$('box').onkeydown=e=>{if(e.key==='Enter')send()};
-fields.forEach(f=>$(f).onchange=save);
-$('test').onclick=()=>speak('Hi, I’m '+$('name').value);
-$('clear').onclick=()=>{chat=[];$('log').replaceChildren();save()};
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){
-  const rec=new SR();rec.lang=navigator.language;
-  $('mic').hidden=false;
-  rec.onresult=e=>{$('box').value=e.results[0][0].transcript;send()};
-  rec.onstart=()=>$('mic').textContent='Listening…';
-  rec.onend=()=>$('mic').textContent='Talk';
-  $('mic').onclick=()=>{if(synth)synth.cancel();try{rec.start()}catch(e){}};
+
+function toggleSettings() {
+  const panel = document.getElementById("settings");
+  panel.style.display = panel.style.display === "block" ? "none" : "block";
+}
+
+function saveSettings() {
+  settings.name = document.getElementById("assistantName").value.trim() || "Julia";
+  settings.personality = document.getElementById("personality").value;
+  settings.rate = document.getElementById("rate").value;
+  settings.pitch = document.getElementById("pitch").value;
+  settings.speak = document.getElementById("speak").checked;
+  settings.voice = document.getElementById("voice").value;
+
+  localStorage.setItem("juliaName", settings.name);
+  localStorage.setItem("juliaPersonality", settings.personality);
+  localStorage.setItem("juliaRate", settings.rate);
+  localStorage.setItem("juliaPitch", settings.pitch);
+  localStorage.setItem("juliaSpeak", settings.speak);
+  localStorage.setItem("juliaVoice", settings.voice);
+
+  document.getElementById("heading").textContent = settings.name;
+  alert("Settings saved!");
+}
+
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
+  const select = document.getElementById("voice");
+  select.innerHTML = "";
+
+  voices.forEach((voice, index) => {
+    const option = document.createElement("option");
+    option.value = voice.name;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    select.appendChild(option);
+  });
+
+  if (settings.voice) select.value = settings.voice;
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speak(text) {
+  if (!settings.speak || !("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = Number(settings.rate);
+  utterance.pitch = Number(settings.pitch);
+
+  const selected = voices.find(v => v.name === settings.voice);
+  if (selected) utterance.voice = selected;
+
+  speechSynthesis.speak(utterance);
+}
+
+function testVoice() {
+  saveSettings();
+  speak("Hello! I'm " + settings.name + ". It's nice talking with you.");
+}
+
+function clearChat() {
+  if (!confirm("Delete all saved chat messages?")) return;
+  history = [];
+  saveHistory();
+  chat.innerHTML = "";
+  addMessage("Chat cleared. What would you like to talk about?", "julia");
+}
+
+function searchLinks(q) {
+  const encoded = encodeURIComponent(q);
+  return [
+    {name:"Search Google",url:"https://www.google.com/search?q="+encoded},
+    {name:"Search YouTube",url:"https://www.youtube.com/results?search_query="+encoded},
+    {name:"Search Reddit",url:"https://www.reddit.com/search/?q="+encoded},
+    {name:"Search Wikipedia",url:"https://en.wikipedia.org/w/index.php?search="+encoded}
+  ];
+}
+
+/*
+  IMPORTANT:
+  This URL must be replaced with your deployed research backend.
+  Until then, Julia can provide search links but cannot read and
+  combine live Google, YouTube, and Reddit results herself.
+*/
+const RESEARCH_API = "https://YOUR-WORKER.workers.dev/research";
+
+async function research(q) {
+  if (RESEARCH_API.includes("YOUR-WORKER")) {
+    return {
+      text:"I can help you explore that topic. I don't have my research connection set up yet, so these links will take you to the sources. Once we connect my research service, I'll be able to gather and summarize results.",
+      sources:searchLinks(q)
+    };
+  }
+
+  const response = await fetch(RESEARCH_API, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      query:q,
+      personality:settings.personality,
+      assistant_name:settings.name,
+      sources:["google","youtube","reddit","wikipedia"]
+    })
+  });
+
+  if (!response.ok) throw new Error("Research service error");
+  const data = await response.json();
+
+  return {
+    text:data.summary || data.answer || data.text || "I couldn't find a summary.",
+    sources:Array.isArray(data.sources)
+      ? data.sources.map(s => ({
+          name:s.title || s.name || "Source",
+          url:s.url
+        })).filter(s => s.url)
+      : []
+  };
+}
+
+async function sendMessage() {
+  const q = question.value.trim();
+  if (!q) return;
+
+  question.value = "";
+  addMessage(q, "user");
+  history.push({text:q,who:"user"});
+  saveHistory();
+
+  typing.textContent = settings.name + " is thinking...";
+
+  try {
+    const result = await research(q);
+    typing.textContent = "";
+
+    addMessage(result.text, "julia", result.sources);
+    history.push({text:result.text,who:"julia"});
+    saveHistory();
+    speak(result.text);
+  } catch (error) {
+    typing.textContent = "";
+    const message = "I couldn't connect to my research service. Please try again later.";
+    addMessage(message, "julia", searchLinks(q));
+    history.push({text:message,who:"julia"});
+    saveHistory();
+    speak(message);
+  }
+}
+
+question.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Speech recognition is not supported in this browser. Try Chrome.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.onresult = event => {
+    question.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+  recognition.onerror = () => {
+    alert("I couldn't hear that. Please try again.");
+  };
+  recognition.start();
+}
+
+loadHistory();
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  });
 }
 </script>
+</body>
+</html>
