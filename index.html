@@ -28,13 +28,13 @@ footer{display:flex;gap:6px}
 <header>
 <h1 id="title">Julia</h1>
 <details><summary>Change name and voice</summary>
+<label>OpenAI API key (saved only on this phone) <input id="key" type="password" autocomplete="off"></label>
 <label>Name <input id="name" value="Julia" maxlength="30"></label>
 <label>Personality <input id="vibe" value="friendly, funny and helpful" maxlength="200"></label>
 <label>Voice <select id="voice"></select></label>
 <label>Pitch <input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1"></label>
 <label>Speed <input id="rate" type="range" min="0.7" max="1.5" step="0.1" value="1"></label>
 <label><input id="aloud" type="checkbox" checked style="width:auto"> Read replies aloud</label>
-<label>API key (stays on this device) <input id="key" type="password" autocomplete="off"></label>
 <button id="test">Test voice</button> <button id="clear">Clear chat</button>
 </details>
 </header>
@@ -94,11 +94,11 @@ async function send(){
     const msgs=[...chat.slice(-12),{role:'user',content:text}];
     while(msgs[0].role!=='user')msgs.shift();
     const system='You are a personal assistant named '+$('name').value+'. Personality: '+$('vibe').value+'. Reply briefly in plain text, since replies are read aloud. Search the web for current facts, comparing several sources including Reddit when useful. You cannot control the phone.';
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':$('key').value.trim(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-6',max_tokens:4000,system,messages:msgs,tools:[{type:'web_search_20250305',name:'web_search',max_uses:5}]})});
+    const res=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('key').value.trim()},body:JSON.stringify({model:'gpt-4.1-mini',instructions:system,input:msgs,tools:[{type:'web_search'}],max_output_tokens:800})});
     const data=await res.json();
     if(!res.ok)throw{message:data.error&&data.error.message};
-    const texts=data.content.filter(b=>b.type==='text');
-    const r={text:texts.map(b=>b.text).join('')||'I couldn’t finish that. Try asking again.',sources:[...new Map(texts.flatMap(b=>b.citations||[]).map(c=>[c.url,c])).values()]};
+    const parts=data.output.filter(o=>o.type==='message').flatMap(o=>o.content);
+    const r={text:parts.map(p=>p.text||'').join('')||'I couldn’t finish that. Try asking again.',sources:[...new Map(parts.flatMap(p=>p.annotations||[]).filter(a=>a.url).map(a=>[a.url,a])).values()]};
     out.textContent=r.text;setTimeout(down,0);
     (r.sources||[]).slice(0,5).forEach(s=>{
       if(!/^https?:/.test(s.url))return;
@@ -138,4 +138,3 @@ if(SR){
   $('mic').onclick=()=>{if(synth)synth.cancel();try{rec.start()}catch(e){}};
 }
 </script>
-
