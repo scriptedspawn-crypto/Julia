@@ -7,11 +7,7 @@
 <meta name="theme-color" content="#07150e">
 <title>Julia AI</title>
 <link rel="manifest" href="./manifest.json">
-
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-
 <style>
 :root{--bg:#07150e;--panel:#0d2116;--panel2:#132c1d;--green:#28df78;--green2:#16a85a;--text:#f0fff5;--muted:#9bb6a4;--border:#244a33;--user:#145c37}
 *{box-sizing:border-box}
@@ -19,23 +15,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-seri
 body.light{--bg:#eff8f1;--panel:#fff;--panel2:#e5f3e9;--green:#159b50;--green2:#087c3b;--text:#102519;--muted:#5e7666;--border:#c9dfd0;--user:#ccebd7}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-#loginPage{height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);overflow:auto}
-.loginbox{width:100%;max-width:390px;background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:27px 22px;box-shadow:0 15px 50px #0004}
-.loginlogo{text-align:center;color:var(--green);font-size:42px;margin-bottom:5px}
-.loginbox h1{text-align:center;margin:0;font-size:29px}
-.loginintro{text-align:center;color:var(--muted);font-size:13px;line-height:1.5;margin:9px 0 24px}
-.loginfield{margin:14px 0}
-.loginfield label{display:block;font-size:13px;margin-bottom:7px}
-.loginfield input{width:100%;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);outline:none}
-.loginfield input:focus{border-color:var(--green)}
-.loginbutton{width:100%;padding:13px;border:0;border-radius:11px;background:var(--green);color:#062011;font-weight:bold;margin-top:10px}
-.googlebutton{width:100%;padding:13px;border:1px solid var(--border);border-radius:11px;background:var(--panel2);color:var(--text);font-weight:bold;margin-top:8px}
-.loginseparator{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:19px 0}
-.loginseparator:before,.loginseparator:after{content:"";height:1px;background:var(--border);flex:1}
-.loginlinks{text-align:center;margin-top:19px;font-size:13px;color:var(--muted);line-height:2}
-.loginlinks button{border:0;background:none;color:var(--green);font-weight:bold}
-#loginMessage{font-size:13px;line-height:1.5;color:#ff9999;min-height:18px;margin-top:10px;text-align:center}
-#mainApp{height:100dvh;display:none;flex-direction:column}
+#mainApp{height:100dvh;display:flex;flex-direction:column}
 .topbar{height:62px;flex-shrink:0;display:flex;align-items:center;gap:13px;padding:0 15px;border-bottom:1px solid var(--border);background:var(--panel)}
 .iconbtn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:24px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:19px}
@@ -81,7 +61,7 @@ button{cursor:pointer}
 .settingrow:last-child{border-bottom:0}
 .settingrow label{font-size:14px}
 .settingrow small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
-.settingrow input[type=text],.settingrow input[type=password],.settingrow select,.settingrow textarea{width:55%;max-width:270px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px;color:var(--text);outline:none}
+.settingrow input[type=text],.settingrow select,.settingrow textarea{width:55%;max-width:270px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px;color:var(--text);outline:none}
 .settingrow input[type=range]{width:45%;accent-color:var(--green)}
 .settingrow input[type=checkbox]{accent-color:var(--green);width:19px;height:19px}
 .settingrow textarea{min-height:75px;resize:vertical}
@@ -99,49 +79,15 @@ button{cursor:pointer}
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
-<section id="loginPage">
- <div class="loginbox">
-  <div class="loginlogo">✦</div>
-  <h1 id="loginTitle">Welcome to Julia</h1>
-  <p class="loginintro">Your personal AI assistant.<br>Sign in or create an account to continue.</p>
-
-  <button class="googlebutton" id="googleLogin">Continue with Google</button>
-
-  <div class="loginseparator">OR USE EMAIL</div>
-
-  <div class="loginfield">
-   <label for="authEmail">Email address</label>
-   <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
-  </div>
-
-  <div class="loginfield">
-   <label for="authPassword">Password</label>
-   <input id="authPassword" type="password" placeholder="Your password" autocomplete="current-password">
-  </div>
-
-  <button class="loginbutton" id="emailLogin">Log In</button>
-  <button class="loginbutton" id="emailSignup" style="background:var(--panel2);color:var(--text);border:1px solid var(--border)">Create Account</button>
-
-  <div class="loginlinks">
-   <button id="forgotPassword">Forgot password?</button>
-  </div>
-  <div id="loginMessage"></div>
- </div>
-</section>
-
-<!-- MAIN JULIA APP -->
-<div class="app" id="mainApp">
+<div id="mainApp">
 <header class="topbar">
 <button class="iconbtn" id="menuButton">☰</button>
 <div class="brand"><span class="brandmark">J</span><span id="headerName">Julia</span></div>
-<span class="status" id="accountStatus">● Signed in</span>
+<span class="status">● Ready</span>
 </header>
-
 <main class="chat" id="chat">
 <div class="welcome" id="welcome"><div class="logo">✦</div><h1 id="welcomeName">Hi, I'm Julia.</h1><p>I'm here to chat, answer questions, search for information, and help you with whatever you need.</p></div>
 </main>
-
 <footer class="inputarea">
 <div class="inputbox">
 <button class="micbtn" id="micButton">🎙</button>
@@ -159,8 +105,7 @@ button{cursor:pointer}
 <button class="drawerbutton" id="openSettings">⚙ Settings</button>
 <button class="drawerbutton" id="savedFactsButton">♡ What Julia remembers</button>
 <div class="drawerbottom">
- <button class="drawerbutton" id="clearChatButton">▤ Clear conversation</button>
- <button class="drawerbutton" id="logoutButton">↪ Log out</button>
+<button class="drawerbutton" id="clearChatButton">▤ Clear conversation</button>
 </div>
 </aside>
 
@@ -170,15 +115,8 @@ button{cursor:pointer}
 <p class="settingsintro">Change how Julia looks, speaks, and works with your accounts.</p>
 
 <section class="settingsection">
-<h3>Account</h3>
-<p style="font-size:13px;color:var(--muted)">Signed in as:</p>
-<p id="signedInEmail" style="overflow-wrap:anywhere"></p>
-<button class="actionbutton danger" id="settingsLogout">Log out</button>
-</section>
-
-<section class="settingsection">
 <h3>Connections</h3>
-<p style="font-size:13px;color:var(--muted);line-height:1.5">Connect your Google account to let Julia work with Gmail and Google Calendar. This is a separate permission from signing in to Julia.</p>
+<p style="font-size:13px;color:var(--muted);line-height:1.5">Connect Google to let Julia work with Gmail and Calendar. Google will ask you to approve the permissions.</p>
 <div class="settingrow">
 <label for="googleClientId">Google OAuth Client ID<small>Required for Gmail and Calendar</small></label>
 <input id="googleClientId" type="text" placeholder="Paste Client ID">
@@ -222,219 +160,51 @@ button{cursor:pointer}
 
 <section class="settingsection">
 <h3>Memory</h3>
-<p style="font-size:13px;color:var(--muted)">Saved memories are kept separately for each signed-in account on this device.</p>
+<p style="font-size:13px;color:var(--muted)">Memories are saved locally on this device.</p>
 <button class="actionbutton" id="viewMemory">View saved memories</button>
 <button class="actionbutton danger" id="clearMemory">Clear memories</button>
 </section>
 
 <section class="settingsection">
 <h3>Conversation</h3>
-<p style="font-size:13px;color:var(--muted)">Your conversation is saved separately for each account on this device.</p>
+<p style="font-size:13px;color:var(--muted)">Your conversation is saved locally on this device.</p>
 <button class="actionbutton danger" id="deleteConversation">Delete conversation</button>
 </section>
 </div></div>
 </section>
 
 <script>
-/* =====================================================
-   FIREBASE SETUP
-   Replace the placeholder values below with your
-   Firebase project's web app configuration.
-===================================================== */
-const firebaseConfig = {
- apiKey: "PASTE_YOUR_FIREBASE_API_KEY_HERE",
- authDomain: "PASTE_YOUR_PROJECT_ID_HERE.firebaseapp.com",
- projectId: "PASTE_YOUR_PROJECT_ID_HERE",
- appId: "PASTE_YOUR_FIREBASE_APP_ID_HERE"
-};
-
-/* Initialize Firebase */
-let auth = null;
-let firebaseReady = false;
-
-try {
- if (
-  firebaseConfig.apiKey !== "PASTE_YOUR_FIREBASE_API_KEY_HERE" &&
-  firebaseConfig.projectId !== "PASTE_YOUR_PROJECT_ID_HERE" &&
-  firebaseConfig.appId !== "PASTE_YOUR_FIREBASE_APP_ID_HERE"
- ) {
-  firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth();
-  firebaseReady = true;
- }
-} catch(e) {
- console.error("Firebase setup error:",e);
-}
-
 const $=id=>document.getElementById(id);
-let currentUser=null;
-let dataPrefix="";
-
-const defaults={
- userName:"",
- assistantName:"Julia",
- personality:"friendly",
- customPersonality:"",
- talkativeness:"normal",
- theme:"dark",
- voiceEnabled:false,
- voiceName:"",
- speechRate:1
-};
-
+const defaults={userName:"",assistantName:"Julia",personality:"friendly",customPersonality:"",talkativeness:"normal",theme:"dark",voiceEnabled:false,voiceName:"",speechRate:1};
 let settings={...defaults};
-let messages=[];
-let memories=[];
+let messages=JSON.parse(localStorage.getItem("julia_chat")||"[]");
+let memories=JSON.parse(localStorage.getItem("julia_memories")||"[]");
 let voices=[];
-let googleToken=null;
-let googleTokenExpiry=0;
-let timerInterval=null;
-let timerRemaining=0;
-let timerEnd=0;
-let timerRunning=false;
+let googleToken=null,googleTokenExpiry=0;
+let timerInterval=null,timerRemaining=0,timerEnd=0,timerRunning=false;
 
-/* Each signed-in account gets its own local data keys */
-function key(name){return dataPrefix+"_"+name}
-
-function loadUserData(){
- settings={...defaults,...JSON.parse(localStorage.getItem(key("settings"))||"{}")};
- messages=JSON.parse(localStorage.getItem(key("chat"))||"[]");
- memories=JSON.parse(localStorage.getItem(key("memories"))||"[]");
-}
-
-function saveSettings(){localStorage.setItem(key("settings"),JSON.stringify(settings))}
-function saveMessages(){localStorage.setItem(key("chat"),JSON.stringify(messages))}
-function saveMemories(){localStorage.setItem(key("memories"),JSON.stringify(memories))}
-
-/* AUTH SCREEN */
-function showLogin(message=""){
- $("loginPage").style.display="flex";
- $("mainApp").style.display="none";
- $("loginMessage").textContent=message;
- $("settingsPage").classList.remove("open");
- closeDrawer();
-}
-
-function showApp(user){
- currentUser=user;
- dataPrefix="julia_user_"+user.uid;
- loadUserData();
- $("loginPage").style.display="none";
- $("mainApp").style.display="flex";
- $("accountStatus").textContent="● Signed in";
- $("signedInEmail").textContent=user.email||"Google account";
- applySettings();
- renderHistory();
- updateTimerDisplay();
- updateGoogleStatus();
-}
-
-function authError(error){
- const messages={
-  "auth/email-already-in-use":"That email already has an account. Try logging in.",
-  "auth/invalid-email":"That email address is not valid.",
-  "auth/weak-password":"Your password must be at least 6 characters.",
-  "auth/user-not-found":"No account was found with that email.",
-  "auth/wrong-password":"Incorrect email or password.",
-  "auth/invalid-credential":"Incorrect email or password.",
-  "auth/too-many-requests":"Too many attempts. Please wait and try again.",
-  "auth/popup-closed-by-user":"The Google sign-in window was closed.",
-  "auth/operation-not-allowed":"This sign-in method is not enabled in Firebase."
- };
- return messages[error.code]||error.message||"Something went wrong. Please try again.";
-}
-
-function requireFirebase(){
- if(firebaseReady)return true;
- showLogin("Firebase isn't configured yet. Add your Firebase settings to the code first.");
- return false;
-}
-
-$("emailSignup").onclick=async()=>{
- if(!requireFirebase())return;
- const email=$("authEmail").value.trim();
- const password=$("authPassword").value;
- if(!email||!password){showLogin("Enter your email and password.");return}
- try{
-  $("loginMessage").textContent="Creating your account...";
-  await auth.createUserWithEmailAndPassword(email,password);
- }catch(e){showLogin(authError(e))}
-};
-
-$("emailLogin").onclick=async()=>{
- if(!requireFirebase())return;
- const email=$("authEmail").value.trim();
- const password=$("authPassword").value;
- if(!email||!password){showLogin("Enter your email and password.");return}
- try{
-  $("loginMessage").textContent="Signing in...";
-  await auth.signInWithEmailAndPassword(email,password);
- }catch(e){showLogin(authError(e))}
-};
-
-$("googleLogin").onclick=async()=>{
- if(!requireFirebase())return;
- try{
-  const provider=new firebase.auth.GoogleAuthProvider();
-  await auth.signInWithPopup(provider);
- }catch(e){showLogin(authError(e))}
-};
-
-$("forgotPassword").onclick=async()=>{
- if(!requireFirebase())return;
- const email=$("authEmail").value.trim();
- if(!email){showLogin("Enter your email address first, then tap Forgot password.");return}
- try{
-  await auth.sendPasswordResetEmail(email);
-  showLogin("Password reset email sent. Check your inbox.");
- }catch(e){showLogin(authError(e))}
-};
-
-async function logout(){
- if(!auth||!currentUser)return;
- closeDrawer();
- closeSettings();
- googleToken=null;
- googleTokenExpiry=0;
- try{await auth.signOut()}catch(e){alert(authError(e))}
-}
-$("logoutButton").onclick=logout;
-$("settingsLogout").onclick=logout;
-
-/* Wait for Firebase to tell us who is signed in */
-if(firebaseReady){
- auth.onAuthStateChanged(user=>{
-  if(user)showApp(user);
-  else{
-   currentUser=null;
-   dataPrefix="";
-   showLogin();
-  }
- });
-}else{
- showLogin("To use Julia accounts, finish the Firebase setup in the code.");
-}
-
-/* APP FUNCTIONS */
+try{settings={...defaults,...JSON.parse(localStorage.getItem("julia_settings")||"{}")}}catch(e){}
+function saveSettings(){localStorage.setItem("julia_settings",JSON.stringify(settings))}
+function saveMessages(){localStorage.setItem("julia_chat",JSON.stringify(messages))}
+function saveMemories(){localStorage.setItem("julia_memories",JSON.stringify(memories))}
 function assistantName(){return settings.assistantName.trim()||"Julia"}
 
 function applySettings(){
- document.body.classList.toggle("light",settings.theme==="light");
- $("headerName").textContent=assistantName();
- $("welcomeName").textContent="Hi, I'm "+assistantName()+".";
- $("userName").value=settings.userName;
- $("assistantName").value=settings.assistantName;
- $("personality").value=settings.personality;
- $("customPersonality").value=settings.customPersonality;
- $("customPersonalityRow").style.display=settings.personality==="custom"?"flex":"none";
- $("talkativeness").value=settings.talkativeness;
- $("theme").value=settings.theme;
- $("voiceEnabled").checked=settings.voiceEnabled;
- $("speechRate").value=settings.speechRate;
- $("voiceSelect").value=settings.voiceName;
- $("googleClientId").value=localStorage.getItem("juliaGoogleClientId")||"";
+document.body.classList.toggle("light",settings.theme==="light");
+$("headerName").textContent=assistantName();
+$("welcomeName").textContent="Hi, I'm "+assistantName()+".";
+$("userName").value=settings.userName;
+$("assistantName").value=settings.assistantName;
+$("personality").value=settings.personality;
+$("customPersonality").value=settings.customPersonality;
+$("customPersonalityRow").style.display=settings.personality==="custom"?"flex":"none";
+$("talkativeness").value=settings.talkativeness;
+$("theme").value=settings.theme;
+$("voiceEnabled").checked=settings.voiceEnabled;
+$("speechRate").value=settings.speechRate;
+$("voiceSelect").value=settings.voiceName;
+$("googleClientId").value=localStorage.getItem("juliaGoogleClientId")||"";
 }
-
 function openDrawer(){$("drawer").classList.add("open");$("overlay").classList.add("show")}
 function closeDrawer(){$("drawer").classList.remove("open");$("overlay").classList.remove("show")}
 function openSettings(){closeDrawer();$("settingsPage").classList.add("open");updateGoogleStatus()}
@@ -446,392 +216,107 @@ $("openSettings").onclick=openSettings;
 $("backFromSettings").onclick=closeSettings;
 
 function addMessage(role,text,html=false){
- const welcome=$("welcome");if(welcome)welcome.style.display="none";
- const wrap=document.createElement("div");wrap.className="message "+(role==="user"?"user":"assistant");
- if(role!=="user"){
-  const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="J";wrap.appendChild(avatar)
- }
- const bubble=document.createElement("div");bubble.className="bubble";
- if(html)bubble.innerHTML=text;else bubble.textContent=text;
- wrap.appendChild(bubble);$("chat").appendChild(wrap);$("chat").scrollTop=$("chat").scrollHeight;return bubble;
+const welcome=$("welcome");if(welcome)welcome.style.display="none";
+const wrap=document.createElement("div");wrap.className="message "+(role==="user"?"user":"assistant");
+if(role!=="user"){const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="J";wrap.appendChild(avatar)}
+const bubble=document.createElement("div");bubble.className="bubble";
+if(html)bubble.innerHTML=text;else bubble.textContent=text;
+wrap.appendChild(bubble);$("chat").appendChild(wrap);$("chat").scrollTop=$("chat").scrollHeight;return bubble;
 }
-
 function renderHistory(){
- $("chat").innerHTML="";
- if(!messages.length){
-  $("chat").innerHTML='<div class="welcome" id="welcome"><div class="logo">✦</div><h1 id="welcomeName">Hi, I\'m Julia.</h1><p>I\'m here to chat, answer questions, search for information, and help you with whatever you need.</p></div>';
-  $("welcomeName").textContent="Hi, I'm "+assistantName()+".";return;
- }
- messages.forEach(m=>addMessage(m.role,m.text));
+$("chat").innerHTML="";
+if(!messages.length){
+$("chat").innerHTML='<div class="welcome" id="welcome"><div class="logo">✦</div><h1 id="welcomeName"></h1><p>I’m here to chat, answer questions, search for information, and help you with whatever you need.</p></div>';
+$("welcomeName").textContent="Hi, I'm "+assistantName()+".";return;
 }
-
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+messages.forEach(m=>addMessage(m.role,m.text));
 }
-
-function rememberFact(text){
- const fact=text.trim();if(!fact)return "Tell me what you'd like me to remember.";
- memories.push(fact);saveMemories();return "Okay! I'll remember that on this account: "+fact
-}
-
-function memoryReply(){
- return memories.length?"Here are the things I remember:\n"+memories.map((m,i)=>(i+1)+". "+m).join("\n"):"I don't have any saved memories yet. Say “Remember that...” to save something."
-}
-
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function rememberFact(text){const fact=text.trim();if(!fact)return "Tell me what you'd like me to remember.";memories.push(fact);saveMemories();return "Okay! I'll remember that: "+fact}
+function memoryReply(){return memories.length?"Here are the things I remember:\n"+memories.map((m,i)=>(i+1)+". "+m).join("\n"):"I don't have any saved memories yet. Say “Remember that...” to save something."}
 function localAnswer(q){
- const l=q.toLowerCase().trim();
- if(l.startsWith("remember that "))return rememberFact(q.slice(14));
- if(l.startsWith("remember "))return rememberFact(q.slice(9));
- if(l.includes("what do you remember")||l.includes("what do you know about me"))return memoryReply();
- if(l.includes("clear your memories")||l.includes("forget everything you remember")){
-  memories=[];saveMemories();return "I've cleared the saved memories on this account."
- }
- if(/\b(hello|hi|hey|good morning|good afternoon|good evening)\b/.test(l))return "Hey"+(settings.userName?", "+settings.userName:"")+"! What can I help you with?";
- if(l.includes("your name")||l.includes("who are you"))return "I'm "+assistantName()+", your personal assistant!";
- if(l.includes("how are you"))return "I'm doing great and ready to help! How are you?";
- if(l.includes("what time")||l==="time")return "The time is "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".";
- if(l.includes("what date")||l.includes("what day is it"))return "Today is "+new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+".";
- if(l.includes("tell me a joke")){
-  const j=["Why did the computer get cold? It left its Windows open.","Why was the math book sad? It had too many problems.","Why did the robot go on vacation? It needed to recharge."];
-  return j[Math.floor(Math.random()*j.length)]
- }
- if(l.startsWith("calculate ")||l.startsWith("what is ")){
-  const ex=q.replace(/^calculate\s+/i,"").replace(/^what is\s+/i,"").replace(/[?=]/g,"").trim();
-  if(/^[0-9+\-*/().%\s]+$/.test(ex)){
-   try{const n=Function('"use strict";return ('+ex+')')();if(Number.isFinite(n))return "The answer is "+n+"."}catch(e){}
-  }
- }
- return null;
+const l=q.toLowerCase().trim();
+if(l.startsWith("remember that "))return rememberFact(q.slice(14));
+if(l.startsWith("remember "))return rememberFact(q.slice(9));
+if(l.includes("what do you remember")||l.includes("what do you know about me"))return memoryReply();
+if(l.includes("clear your memories")||l.includes("forget everything you remember")){memories=[];saveMemories();return "I've cleared the saved memories."}
+if(/\b(hello|hi|hey|good morning|good afternoon|good evening)\b/.test(l))return "Hey"+(settings.userName?", "+settings.userName:"")+"! What can I help you with?";
+if(l.includes("your name")||l.includes("who are you"))return "I'm "+assistantName()+", your personal assistant!";
+if(l.includes("how are you"))return "I'm doing great and ready to help! How are you?";
+if(l.includes("what time")||l==="time")return "The time is "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".";
+if(l.includes("what date")||l.includes("what day is it"))return "Today is "+new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+".";
+if(l.includes("tell me a joke")){const j=["Why did the computer get cold? It left its Windows open.","Why was the math book sad? It had too many problems.","Why did the robot go on vacation? It needed to recharge."];return j[Math.floor(Math.random()*j.length)]}
+if(l.startsWith("calculate ")||l.startsWith("what is ")){const ex=q.replace(/^calculate\s+/i,"").replace(/^what is\s+/i,"").replace(/[?=]/g,"").trim();if(/^[0-9+\-*/().%\s]+$/.test(ex)){try{const n=Function('"use strict";return ('+ex+')')();if(Number.isFinite(n))return "The answer is "+n+"."}catch(e){}}}
+return null;
 }
+function speak(text){if(!settings.voiceEnabled||!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=voices.find(x=>x.name===settings.voiceName);if(v)u.voice=v;u.rate=Number(settings.speechRate)||1;speechSynthesis.speak(u)}
 
-function showTyping(){const b=addMessage("assistant","Thinking...");b.classList.add("typing");return b}
-
-function speak(text){
- if(!settings.voiceEnabled||!("speechSynthesis" in window))return;
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);
- const v=voices.find(x=>x.name===settings.voiceName);if(v)u.voice=v;
- u.rate=Number(settings.speechRate)||1;speechSynthesis.speak(u);
-}
-
-/* TIMER */
-function formatTimer(ms){
- const s=Math.max(0,Math.ceil(ms/1000));
- return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-}
+function formatTimer(ms){const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function updateTimerDisplay(){$("timerDisplay").textContent=formatTimer(timerRemaining)}
 function stopTimer(){if(timerInterval)clearInterval(timerInterval);timerInterval=null;timerRunning=false}
-function startTimer(seconds){
- stopTimer();timerRemaining=Math.max(1,seconds)*1000;timerEnd=Date.now()+timerRemaining;timerRunning=true;
- timerInterval=setInterval(()=>{
-  timerRemaining=Math.max(0,timerEnd-Date.now());updateTimerDisplay();
-  if(timerRemaining<=0){
-   stopTimer();timerRemaining=0;updateTimerDisplay();
-   alert("Your Julia timer is finished!");speak("Your timer is finished.");
-  }
- },250);
- updateTimerDisplay();
-}
+function startTimer(seconds){stopTimer();timerRemaining=Math.max(1,seconds)*1000;timerEnd=Date.now()+timerRemaining;timerRunning=true;timerInterval=setInterval(()=>{timerRemaining=Math.max(0,timerEnd-Date.now());updateTimerDisplay();if(timerRemaining<=0){stopTimer();timerRemaining=0;updateTimerDisplay();alert("Your Julia timer is finished!");speak("Your timer is finished.")}},250);updateTimerDisplay()}
 function pauseTimer(){if(timerRunning){timerRemaining=Math.max(0,timerEnd-Date.now());stopTimer();updateTimerDisplay()}}
 function resetTimer(){stopTimer();timerRemaining=0;updateTimerDisplay()}
-$("timerStart").onclick=()=>startTimer(60);
-$("timerPause").onclick=pauseTimer;
-$("timerReset").onclick=resetTimer;
-
+$("timerStart").onclick=()=>startTimer(60);$("timerPause").onclick=pauseTimer;$("timerReset").onclick=resetTimer;
 function timerCommand(q){
- const l=q.toLowerCase();
- if(/\b(timer|countdown)\b/.test(l)){
-  if(/\b(stop|pause|hold)\b/.test(l)){pauseTimer();return "I've paused your timer. "+formatTimer(timerRemaining)+" remaining."}
-  if(/\b(reset|cancel|clear)\b/.test(l)){resetTimer();return "Your timer has been reset."}
-  if(/\b(how much|time left|remaining|check)\b/.test(l))return timerRunning?"Your timer has "+formatTimer(timerEnd-Date.now())+" remaining.":"Your timer is not currently running.";
-  const m=l.match(/(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)/);
-  if(m){
-   let n=Number(m[1]),unit=m[2];let seconds=unit.startsWith("h")?n*3600:unit.startsWith("m")?n*60:n;
-   startTimer(seconds);return "Your timer is set for "+m[1]+" "+unit+".";
-  }
-  if(/\b(start|begin)\b/.test(l)){startTimer(60);return "I've started a one-minute timer."}
- }
- return null;
+const l=q.toLowerCase();
+if(/\b(timer|countdown)\b/.test(l)){
+if(/\b(stop|pause|hold)\b/.test(l)){pauseTimer();return "I've paused your timer. "+formatTimer(timerRemaining)+" remaining."}
+if(/\b(reset|cancel|clear)\b/.test(l)){resetTimer();return "Your timer has been reset."}
+if(/\b(how much|time left|remaining|check)\b/.test(l))return timerRunning?"Your timer has "+formatTimer(timerEnd-Date.now())+" remaining.":"Your timer is not currently running.";
+const m=l.match(/(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)/);
+if(m){let n=Number(m[1]),unit=m[2];let seconds=unit.startsWith("h")?n*3600:unit.startsWith("m")?n*60:n;startTimer(seconds);return "Your timer is set for "+m[1]+" "+unit+"."}
+if(/\b(start|begin)\b/.test(l)){startTimer(60);return "I've started a one-minute timer."}
+}
+return null;
 }
 
-/* GOOGLE AUTHORIZATION FOR GMAIL AND CALENDAR */
-function updateGoogleStatus(){
- if(!$("googleStatus"))return;
- $("googleStatus").textContent=googleToken&&Date.now()<googleTokenExpiry?"Google services connected for this session.":"Google services are not connected.";
-}
-
-$("saveClientId").onclick=()=>{
- const id=$("googleClientId").value.trim();
- if(!id){alert("Paste your Google OAuth Client ID first.");return}
- localStorage.setItem("juliaGoogleClientId",id);
- alert("Client ID saved on this device.");
-};
-
+/* GOOGLE PERMISSIONS */
+function updateGoogleStatus(){$("googleStatus").textContent=googleToken&&Date.now()<googleTokenExpiry?"Google services connected for this session.":"Google services are not connected."}
+$("saveClientId").onclick=()=>{const id=$("googleClientId").value.trim();if(!id){alert("Paste your Google OAuth Client ID first.");return}localStorage.setItem("juliaGoogleClientId",id);alert("Client ID saved on this device.")};
 function getGoogleClientId(){return localStorage.getItem("juliaGoogleClientId")||$("googleClientId").value.trim()}
-
-function requestGoogleToken(scopes){
- return new Promise((resolve,reject)=>{
-  const clientId=getGoogleClientId();
-  if(!clientId){reject(new Error("Add your Google OAuth Client ID in Settings > Connections first."));return}
-  if(!window.google?.accounts?.oauth2){reject(new Error("Google sign-in is still loading. Wait a moment and try again."));return}
-  const client=google.accounts.oauth2.initTokenClient({
-   client_id:clientId,
-   scope:scopes,
-   callback:response=>{
-    if(response.error){reject(new Error(response.error_description||response.error));return}
-    googleToken=response.access_token;
-    googleTokenExpiry=Date.now()+(Number(response.expires_in||3600)*1000);
-    updateGoogleStatus();resolve(googleToken);
-   },
-   error_callback:error=>reject(new Error(error.message||"Google sign-in failed."))
-  });
-  client.requestAccessToken();
- });
-}
-
-async function ensureGoogle(scopes){
- if(googleToken&&Date.now()<googleTokenExpiry-30000)return googleToken;
- return await requestGoogleToken(scopes);
-}
-
-$("connectGoogle").onclick=async()=>{
- try{
-  await requestGoogleToken("https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly");
-  alert("Google services connected for this session!");
- }catch(e){alert(e.message)}
-};
-
-$("disconnectGoogle").onclick=()=>{
- googleToken=null;googleTokenExpiry=0;updateGoogleStatus();
- alert("Julia has disconnected from Google services on this page.");
-};
-
-async function googleApi(url,options={}){
- const token=await ensureGoogle(options.scope||"https://www.googleapis.com/auth/calendar.readonly");
- const headers={...(options.headers||{}),Authorization:"Bearer "+token};
- const response=await fetch(url,{...options,headers});
- if(!response.ok){const body=await response.text();throw new Error("Google returned "+response.status+": "+body.slice(0,300))}
- if(response.status===204)return {};
- return await response.json();
-}
+function requestGoogleToken(scopes){return new Promise((resolve,reject)=>{
+const clientId=getGoogleClientId();if(!clientId){reject(new Error("Add your Google OAuth Client ID in Settings > Connections first."));return}
+if(!window.google?.accounts?.oauth2){reject(new Error("Google authorization is still loading. Wait a moment and try again."));return}
+const client=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:scopes,callback:response=>{if(response.error){reject(new Error(response.error_description||response.error));return}googleToken=response.access_token;googleTokenExpiry=Date.now()+(Number(response.expires_in||3600)*1000);updateGoogleStatus();resolve(googleToken)},error_callback:error=>reject(new Error(error.message||"Google authorization failed."))});
+client.requestAccessToken();
+})}
+async function ensureGoogle(scopes){if(googleToken&&Date.now()<googleTokenExpiry-30000)return googleToken;return await requestGoogleToken(scopes)}
+$("connectGoogle").onclick=async()=>{try{await requestGoogleToken("https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly");alert("Google services connected for this session!")}catch(e){alert(e.message)}};
+$("disconnectGoogle").onclick=()=>{googleToken=null;googleTokenExpiry=0;updateGoogleStatus();alert("Julia has disconnected from Google services on this page.")};
+async function googleApi(url,options={}){const token=await ensureGoogle(options.scope||"https://www.googleapis.com/auth/calendar.readonly");const headers={...(options.headers||{}),Authorization:"Bearer "+token};const response=await fetch(url,{...options,headers});if(!response.ok){const body=await response.text();throw new Error("Google returned "+response.status+": "+body.slice(0,300))}if(response.status===204)return {};return await response.json()}
 
 /* GMAIL */
-async function gmailSearch(query){
- const token=await ensureGoogle("https://www.googleapis.com/auth/gmail.modify");
- const data=await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=10&q="+encodeURIComponent(query||"in:inbox"),{headers:{Authorization:"Bearer "+token}});
- const list=data.messages||[];
- if(!list.length)return "I couldn't find any matching emails.";
- const details=await Promise.all(list.slice(0,10).map(async item=>{
-  const msg=await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages/"+item.id+"?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date",{headers:{Authorization:"Bearer "+token}});
-  const h=msg.payload?.headers||[];
-  const get=n=>h.find(x=>x.name.toLowerCase()===n.toLowerCase())?.value||"";
-  return {id:item.id,from:get("From"),subject:get("Subject"),date:get("Date"),snippet:msg.snippet||""};
- }));
- return "Here are your matching emails:\n\n"+details.map((m,i)=>(i+1)+". "+m.subject+"\nFrom: "+m.from+"\nDate: "+m.date+"\n"+m.snippet).join("\n\n");
-}
+async function gmailSearch(query){const token=await ensureGoogle("https://www.googleapis.com/auth/gmail.modify");const data=await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=10&q="+encodeURIComponent(query||"in:inbox"),{headers:{Authorization:"Bearer "+token}});const list=data.messages||[];if(!list.length)return "I couldn't find any matching emails.";const details=await Promise.all(list.slice(0,10).map(async item=>{const msg=await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages/"+item.id+"?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date",{headers:{Authorization:"Bearer "+token}});const h=msg.payload?.headers||[];const get=n=>h.find(x=>x.name.toLowerCase()===n.toLowerCase())?.value||"";return {from:get("From"),subject:get("Subject"),date:get("Date"),snippet:msg.snippet||""}}));return "Here are your matching emails:\n\n"+details.map((m,i)=>(i+1)+". "+m.subject+"\nFrom: "+m.from+"\nDate: "+m.date+"\n"+m.snippet).join("\n\n")}
+async function gmailRead(query){const token=await ensureGoogle("https://www.googleapis.com/auth/gmail.modify");const search=await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=5&q="+encodeURIComponent(query||"in:inbox"),{headers:{Authorization:"Bearer "+token}});if(!search.messages?.length)return "I couldn't find that email.";const item=search.messages[0];const msg=await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages/"+item.id+"?format=full",{headers:{Authorization:"Bearer "+token}});const h=msg.payload?.headers||[];const get=n=>h.find(x=>x.name.toLowerCase()===n.toLowerCase())?.value||"";function decodePart(part){if(part.body?.data){try{return decodeURIComponent(escape(atob(part.body.data.replace(/-/g,"+").replace(/_/g,"/"))))}catch(e){}}for(const p of part.parts||[]){const result=decodePart(p);if(result)return result}return ""}const body=decodePart(msg.payload)||msg.snippet||"(No readable message text.)";return "Email details:\nFrom: "+get("From")+"\nTo: "+get("To")+"\nSubject: "+get("Subject")+"\nDate: "+get("Date")+"\n\n"+body.slice(0,5000)}
+function base64Url(text){const bytes=new TextEncoder().encode(text);let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+async function gmailSend(){const to=prompt("Who should Julia email? Enter their email address:");if(!to)return "Email cancelled.";const subject=prompt("What should the subject be?")||"";const body=prompt("What should the email say?")||"";if(!body)return "Email cancelled because the message was empty.";if(!confirm("Send this email?\n\nTo: "+to+"\nSubject: "+subject+"\n\n"+body))return "I did not send the email.";const token=await ensureGoogle("https://www.googleapis.com/auth/gmail.send");const raw=base64Url("To: "+to+"\r\nSubject: "+subject+"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n"+body);await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",scope:"https://www.googleapis.com/auth/gmail.send",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({raw})});return "Your email was sent to "+to+"."}
 
-async function gmailRead(query){
- const token=await ensureGoogle("https://www.googleapis.com/auth/gmail.modify");
- const search=await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=5&q="+encodeURIComponent(query||"in:inbox"),{headers:{Authorization:"Bearer "+token}});
- if(!search.messages?.length)return "I couldn't find that email.";
- const item=search.messages[0];
- const msg=await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages/"+item.id+"?format=full",{headers:{Authorization:"Bearer "+token}});
- const h=msg.payload?.headers||[];
- const get=n=>h.find(x=>x.name.toLowerCase()===n.toLowerCase())?.value||"";
- function decodePart(part){
-  if(part.body?.data){
-   try{return decodeURIComponent(escape(atob(part.body.data.replace(/-/g,"+").replace(/_/g,"/"))))}catch(e){}
-  }
-  for(const p of part.parts||[]){const result=decodePart(p);if(result)return result}
-  return "";
- }
- const body=decodePart(msg.payload)||msg.snippet||"(No readable message text.)";
- return "Email details:\nFrom: "+get("From")+"\nTo: "+get("To")+"\nSubject: "+get("Subject")+"\nDate: "+get("Date")+"\n\n"+body.slice(0,5000);
-}
+/* CALENDAR */
+async function calendarList(){const token=await ensureGoogle("https://www.googleapis.com/auth/calendar.readonly");const now=new Date().toISOString(),end=new Date(Date.now()+7*86400000).toISOString();const data=await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin="+encodeURIComponent(now)+"&timeMax="+encodeURIComponent(end)+"&maxResults=20",{headers:{Authorization:"Bearer "+token}});if(!data.items?.length)return "You have no upcoming calendar events in the next seven days.";return "Your upcoming calendar events:\n\n"+data.items.map((e,i)=>(i+1)+". "+e.summary+"\nWhen: "+(e.start.dateTime||e.start.date)).join("\n\n")}
+async function calendarCreate(){const title=prompt("What is the event called?");if(!title)return "Event creation cancelled.";const date=prompt("Enter the start date and time in this format: 2027-01-05T14:00:00");if(!date)return "Event creation cancelled.";const start=new Date(date);if(isNaN(start.getTime()))return "That date and time wasn't understood.";const end=new Date(start.getTime()+3600000);const description=prompt("Add a description? (Optional)")||"";if(!confirm("Create this calendar event?\n\n"+title+"\n"+start.toLocaleString()))return "I didn't create the event.";const token=await ensureGoogle("https://www.googleapis.com/auth/calendar.events");await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events",{method:"POST",scope:"https://www.googleapis.com/auth/calendar.events",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({summary:title,description,start:{dateTime:start.toISOString()},end:{dateTime:end.toISOString()}})});return "Created the calendar event: "+title+"."}
+async function calendarChange(remove=false){const token=await ensureGoogle("https://www.googleapis.com/auth/calendar.events");const now=new Date().toISOString(),end=new Date(Date.now()+30*86400000).toISOString();const data=await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin="+encodeURIComponent(now)+"&timeMax="+encodeURIComponent(end)+"&maxResults=30",{headers:{Authorization:"Bearer "+token}});const events=data.items||[];if(!events.length)return "I couldn't find any upcoming events to change.";const choices=events.map((e,i)=>(i+1)+". "+e.summary+" — "+(e.start.dateTime||e.start.date)).join("\n");const choice=Number(prompt("Which event do you want to "+(remove?"delete":"edit")+"?\n\n"+choices));if(!choice||!events[choice-1])return "No event selected.";const event=events[choice-1];if(remove){if(!confirm("Are you sure you want to delete "+event.summary+"?"))return "I didn't delete the event.";await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events/"+event.id,{method:"DELETE",scope:"https://www.googleapis.com/auth/calendar.events",headers:{Authorization:"Bearer "+token}});return "Deleted the event: "+event.summary+"."}const title=prompt("New event name:",event.summary)||event.summary;const oldStart=new Date(event.start.dateTime||event.start.date);const newDate=prompt("New start date and time (YYYY-MM-DDTHH:MM:SS):",oldStart.toISOString().slice(0,19));if(!newDate)return "Edit cancelled.";const start=new Date(newDate);if(isNaN(start.getTime()))return "That date wasn't understood.";const oldEnd=new Date(event.end.dateTime||event.end.date);const duration=Math.max(60000,oldEnd-oldStart);if(!confirm("Save these changes to "+title+"?"))return "I didn't change the event.";await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events/"+event.id,{method:"PATCH",scope:"https://www.googleapis.com/auth/calendar.events",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({summary:title,start:{dateTime:start.toISOString()},end:{dateTime:new Date(start.getTime()+duration).toISOString()}})});return "Updated your event: "+title+"."}
 
-function base64Url(text){
- const bytes=new TextEncoder().encode(text);let binary="";
- bytes.forEach(b=>binary+=String.fromCharCode(b));
- return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-}
-
-async function gmailSend(){
- const to=prompt("Who should Julia email? Enter their email address:");
- if(!to)return "Email cancelled.";
- const subject=prompt("What should the subject be?")||"";
- const body=prompt("What should the email say?")||"";
- if(!body)return "Email cancelled because the message was empty.";
- if(!confirm("Send this email?\n\nTo: "+to+"\nSubject: "+subject+"\n\n"+body))return "I did not send the email.";
- const token=await ensureGoogle("https://www.googleapis.com/auth/gmail.send");
- const raw=base64Url("To: "+to+"\r\nSubject: "+subject+"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n"+body);
- await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",scope:"https://www.googleapis.com/auth/gmail.send",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({raw})});
- return "Your email was sent to "+to+".";
-}
-
-/* GOOGLE CALENDAR */
-async function calendarList(){
- const token=await ensureGoogle("https://www.googleapis.com/auth/calendar.readonly");
- const now=new Date().toISOString();
- const end=new Date(Date.now()+7*86400000).toISOString();
- const data=await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin="+encodeURIComponent(now)+"&timeMax="+encodeURIComponent(end)+"&maxResults=20",{headers:{Authorization:"Bearer "+token}});
- if(!data.items?.length)return "You have no upcoming calendar events in the next seven days.";
- return "Your upcoming calendar events:\n\n"+data.items.map((e,i)=>(i+1)+". "+e.summary+"\nWhen: "+(e.start.dateTime||e.start.date)).join("\n\n");
-}
-
-async function calendarCreate(){
- const title=prompt("What is the event called?");
- if(!title)return "Event creation cancelled.";
- const date=prompt("Enter the start date and time in this format: 2027-01-05T14:00:00");
- if(!date)return "Event creation cancelled.";
- const start=new Date(date);
- if(isNaN(start.getTime()))return "That date and time wasn't understood.";
- const end=new Date(start.getTime()+60*60000);
- const description=prompt("Add a description? (Optional)")||"";
- if(!confirm("Create this calendar event?\n\n"+title+"\n"+start.toLocaleString()))return "I didn't create the event.";
- const token=await ensureGoogle("https://www.googleapis.com/auth/calendar.events");
- await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events",{method:"POST",scope:"https://www.googleapis.com/auth/calendar.events",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({summary:title,description,start:{dateTime:start.toISOString()},end:{dateTime:end.toISOString()}})});
- return "Created the calendar event: "+title+".";
-}
-
-async function calendarChange(remove=false){
- const token=await ensureGoogle("https://www.googleapis.com/auth/calendar.events");
- const now=new Date().toISOString(),end=new Date(Date.now()+30*86400000).toISOString();
- const data=await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin="+encodeURIComponent(now)+"&timeMax="+encodeURIComponent(end)+"&maxResults=30",{headers:{Authorization:"Bearer "+token}});
- const events=data.items||[];
- if(!events.length)return "I couldn't find any upcoming events to change.";
- const choices=events.map((e,i)=>(i+1)+". "+e.summary+" — "+(e.start.dateTime||e.start.date)).join("\n");
- const choice=Number(prompt("Which event do you want to "+(remove?"delete":"edit")+"?\n\n"+choices));
- if(!choice||!events[choice-1])return "No event selected.";
- const event=events[choice-1];
- if(remove){
-  if(!confirm("Are you sure you want to delete "+event.summary+"?"))return "I didn't delete the event.";
-  await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events/"+event.id,{method:"DELETE",scope:"https://www.googleapis.com/auth/calendar.events",headers:{Authorization:"Bearer "+token}});
-  return "Deleted the event: "+event.summary+".";
- }
- const title=prompt("New event name:",event.summary)||event.summary;
- const oldStart=new Date(event.start.dateTime||event.start.date);
- const newDate=prompt("New start date and time (YYYY-MM-DDTHH:MM:SS):",oldStart.toISOString().slice(0,19));
- if(!newDate)return "Edit cancelled.";
- const start=new Date(newDate);if(isNaN(start.getTime()))return "That date wasn't understood.";
- const oldEnd=new Date(event.end.dateTime||event.end.date);
- const duration=Math.max(60000,oldEnd-oldStart);
- if(!confirm("Save these changes to "+title+"?"))return "I didn't change the event.";
- await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events/"+event.id,{method:"PATCH",scope:"https://www.googleapis.com/auth/calendar.events",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({summary:title,start:{dateTime:start.toISOString()},end:{dateTime:new Date(start.getTime()+duration).toISOString()}})});
- return "Updated your event: "+title+".";
-}
-
-/* COMMAND ROUTER */
-async function connectedCommand(q){
- const l=q.toLowerCase();
- if(/\b(timer|countdown)\b/.test(l)){const result=timerCommand(q);if(result)return result}
- if(/\b(gmail|email|emails|inbox)\b/.test(l)){
-  if(/\b(send|write|compose|email .* to)\b/.test(l))return await gmailSend();
-  if(/\b(read|open|show me|contents|content)\b/.test(l))return await gmailRead(q.replace(/.*(?:read|open|show me)\s*/i,"").replace(/\b(gmail|email|emails|inbox)\b/gi,"").trim());
-  return await gmailSearch(q.replace(/\b(search|find|look for|check|my|gmail|email|emails|inbox)\b/gi,"").trim());
- }
- if(/\b(calendar|schedule|event|appointment|meeting)\b/.test(l)){
-  if(/\b(create|add|schedule|make|book)\b/.test(l))return await calendarCreate();
-  if(/\b(delete|remove|cancel)\b/.test(l))return await calendarChange(true);
-  if(/\b(edit|change|move|reschedule|update)\b/.test(l))return await calendarChange(false);
-  return await calendarList();
- }
- return null;
-}
+async function connectedCommand(q){const l=q.toLowerCase();if(/\b(timer|countdown)\b/.test(l)){const r=timerCommand(q);if(r)return r}if(/\b(gmail|email|emails|inbox)\b/.test(l)){if(/\b(send|write|compose|email .* to)\b/.test(l))return await gmailSend();if(/\b(read|open|show me|contents|content)\b/.test(l))return await gmailRead(q.replace(/.*(?:read|open|show me)\s*/i,"").replace(/\b(gmail|email|emails|inbox)\b/gi,"").trim());return await gmailSearch(q.replace(/\b(search|find|look for|check|my|gmail|email|emails|inbox)\b/gi,"").trim())}if(/\b(calendar|schedule|event|appointment|meeting)\b/.test(l)){if(/\b(create|add|schedule|make|book)\b/.test(l))return await calendarCreate();if(/\b(delete|remove|cancel)\b/.test(l))return await calendarChange(true);if(/\b(edit|change|move|reschedule|update)\b/.test(l))return await calendarChange(false);return await calendarList()}return null}
 
 /* SEARCH */
-async function wikipediaSearch(query){
- const url="https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)+"&gsrlimit=10&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";
- const response=await fetch(url);if(!response.ok)throw new Error("Wikipedia search failed");
- const data=await response.json();
- return Object.values(data.query?.pages||{}).map(p=>({title:p.title,text:(p.extract||"").slice(0,650),url:"https://en.wikipedia.org/?curid="+p.pageid,source:"Wikipedia"}));
-}
+async function wikipediaSearch(query){const url="https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)+"&gsrlimit=10&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";const response=await fetch(url);if(!response.ok)throw new Error("Wikipedia search failed");const data=await response.json();return Object.values(data.query?.pages||{}).map(p=>({title:p.title,text:(p.extract||"").slice(0,650),url:"https://en.wikipedia.org/?curid="+p.pageid,source:"Wikipedia"}))}
+async function youtubeSearch(query){const instances=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://invidious.privacyredirect.com"];for(const instance of instances){try{const response=await fetch(instance+"/api/v1/search?q="+encodeURIComponent(query)+"&type=video");if(!response.ok)continue;const data=await response.json();const results=data.filter(x=>x.type==="video").slice(0,10).map(v=>({title:v.title,text:"YouTube video by "+(v.author||"unknown creator"),url:"https://www.youtube.com/watch?v="+v.videoId,source:"YouTube"}));if(results.length)return results}catch(e){}}return []}
+async function searchAndAnswer(query){const area=addMessage("assistant","Searching for information...");try{const settled=await Promise.allSettled([wikipediaSearch(query),youtubeSearch(query)]);const wiki=settled[0].status==="fulfilled"?settled[0].value:[],youtube=settled[1].status==="fulfilled"?settled[1].value:[];let html="<p><b>Here's what I found for:</b> "+escapeHTML(query)+"</p><p><b>Results retrieved:</b> "+wiki.length+" Wikipedia and "+youtube.length+" YouTube.</p>";html+='<p><b>Google:</b> <a href="https://www.google.com/search?q='+encodeURIComponent(query)+'" target="_blank" rel="noopener">View Google results</a>.</p>';[...wiki,...youtube].forEach(r=>{html+='<div class="searchresult"><a href="'+escapeHTML(r.url)+'" target="_blank" rel="noopener">'+escapeHTML(r.title)+'</a><small>'+escapeHTML(r.source)+'</small><p>'+escapeHTML(r.text)+'</p></div>'});if(!wiki.length&&!youtube.length)html+="<p>I couldn't retrieve results right now. Try again later.</p>";area.innerHTML=html;return area.innerText}catch(e){return "I couldn't complete that search right now. Please try again."}}
 
-async function youtubeSearch(query){
- const instances=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://invidious.privacyredirect.com"];
- for(const instance of instances){
-  try{
-   const response=await fetch(instance+"/api/v1/search?q="+encodeURIComponent(query)+"&type=video");
-   if(!response.ok)continue;
-   const data=await response.json();
-   const results=data.filter(x=>x.type==="video").slice(0,10).map(v=>({title:v.title,text:"YouTube video by "+(v.author||"unknown creator"),url:"https://www.youtube.com/watch?v="+v.videoId,source:"YouTube"}));
-   if(results.length)return results;
-  }catch(e){}
- }
- return [];
-}
-
-async function searchAndAnswer(query){
- const area=addMessage("assistant","Searching for information...");
- try{
-  const settled=await Promise.allSettled([wikipediaSearch(query),youtubeSearch(query)]);
-  const wiki=settled[0].status==="fulfilled"?settled[0].value:[];
-  const youtube=settled[1].status==="fulfilled"?settled[1].value:[];
-  const all=[...wiki,...youtube];
-  let html="<p><b>Here's what I found for:</b> "+escapeHTML(query)+"</p>";
-  html+="<p><b>Results retrieved:</b> "+wiki.length+" Wikipedia and "+youtube.length+" YouTube.</p>";
-  html+='<p><b>Google:</b> Google blocks direct browser access to its search results in this app. <a href="https://www.google.com/search?q='+encodeURIComponent(query)+'" target="_blank" rel="noopener">View Google results</a>.</p>';
-  all.forEach(r=>{
-   html+='<div class="searchresult"><a href="'+escapeHTML(r.url)+'" target="_blank" rel="noopener">'+escapeHTML(r.title)+'</a><small>'+escapeHTML(r.source)+'</small><p>'+escapeHTML(r.text)+'</p></div>'
-  });
-  if(!all.length)html+="<p>I couldn't retrieve results right now. Try again later.</p>";
-  area.innerHTML=html;return area.innerText;
- }catch(e){return "I couldn't complete that search right now. Please try again."}
-}
-
-/* SEND CHAT MESSAGE */
-async function sendMessage(){
- if(!currentUser)return;
- const input=$("messageInput"),q=input.value.trim();if(!q)return;
- input.value="";input.style.height="auto";
- addMessage("user",q);messages.push({role:"user",text:q});saveMessages();
- const typing=showTyping();let answer;
- try{
-  const quick=localAnswer(q);
-  if(quick!==null)answer=quick;
-  else{
-   const connected=await connectedCommand(q);
-   if(connected!==null)answer=connected;
-   else if(/\b(search|look up|find|research|latest|news|information about|who is|what is|where is)\b/i.test(q))answer=await searchAndAnswer(q);
-   else answer="I can chat, search Wikipedia and YouTube, remember facts, run timers, and work with Gmail and Google Calendar once Google services are connected. Try asking me to check your calendar, search your inbox, or set a timer.";
-  }
- }catch(e){answer="I couldn't complete that action: "+e.message}
- typing.textContent=answer;typing.classList.remove("typing");
- messages.push({role:"assistant",text:answer});saveMessages();speak(answer);
-}
-
+/* CHAT */
+async function sendMessage(){const input=$("messageInput"),q=input.value.trim();if(!q)return;input.value="";input.style.height="auto";addMessage("user",q);messages.push({role:"user",text:q});saveMessages();const typing=addMessage("assistant","Thinking...");typing.classList.add("typing");let answer;try{const quick=localAnswer(q);if(quick!==null)answer=quick;else{const connected=await connectedCommand(q);if(connected!==null)answer=connected;else if(/\b(search|look up|find|research|latest|news|information about|who is|what is|where is)\b/i.test(q))answer=await searchAndAnswer(q);else answer="I can chat, search Wikipedia and YouTube, remember facts, run timers, and work with Gmail and Google Calendar once Google services are connected. Try asking me to check your calendar, search your inbox, or set a timer."}}catch(e){answer="I couldn't complete that action: "+e.message}typing.textContent=answer;typing.classList.remove("typing");messages.push({role:"assistant",text:answer});saveMessages();speak(answer)}
 $("sendButton").onclick=sendMessage;
-$("messageInput").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}
-});
-$("messageInput").addEventListener("input",e=>{
- e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px"
-});
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+$("messageInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px"});
 
 /* VOICE */
-function loadVoices(){
- if(!("speechSynthesis" in window))return;
- voices=speechSynthesis.getVoices();const select=$("voiceSelect");
- select.innerHTML='<option value="">Default voice</option>';
- voices.forEach(v=>{
-  const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";select.appendChild(o)
- });
- select.value=settings.voiceName;
-}
+function loadVoices(){if(!("speechSynthesis" in window))return;voices=speechSynthesis.getVoices();const select=$("voiceSelect");select.innerHTML='<option value="">Default voice</option>';voices.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";select.appendChild(o)});select.value=settings.voiceName}
 if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-
-$("micButton").onclick=()=>{
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Recognition){alert("Voice input isn't supported in this browser.");return}
- const recognition=new Recognition();recognition.lang="en-US";recognition.interimResults=false;
- recognition.onresult=e=>{$("messageInput").value=e.results[0][0].transcript;sendMessage()};
- recognition.onerror=()=>alert("I couldn't hear that. Please try again.");
- recognition.start();
-};
+$("micButton").onclick=()=>{const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){alert("Voice input isn't supported in this browser.");return}const recognition=new Recognition();recognition.lang="en-US";recognition.interimResults=false;recognition.onresult=e=>{$("messageInput").value=e.results[0][0].transcript;sendMessage()};recognition.onerror=()=>alert("I couldn't hear that. Please try again.");recognition.start()};
 
 /* SETTINGS */
-function updateSetting(keyName,value){
- settings[keyName]=value;saveSettings();applySettings()
-}
+function updateSetting(k,v){settings[k]=v;saveSettings();applySettings()}
 $("userName").onchange=e=>updateSetting("userName",e.target.value);
 $("assistantName").onchange=e=>updateSetting("assistantName",e.target.value);
 $("personality").onchange=e=>updateSetting("personality",e.target.value);
@@ -843,41 +328,14 @@ $("voiceSelect").onchange=e=>updateSetting("voiceName",e.target.value);
 $("speechRate").oninput=e=>updateSetting("speechRate",e.target.value);
 $("testVoice").onclick=()=>speak("Hello! This is how I sound.");
 $("viewMemory").onclick=()=>alert(memoryReply());
+$("clearMemory").onclick=()=>{if(confirm("Clear all saved memories?")){memories=[];saveMemories();alert("Saved memories cleared.")}};
+$("deleteConversation").onclick=()=>{if(confirm("Delete your saved conversation?")){messages=[];saveMessages();renderHistory();closeSettings()}};
+$("clearChatButton").onclick=()=>{closeDrawer();if(confirm("Clear this conversation?")){messages=[];saveMessages();renderHistory()}};
+$("newChatButton").onclick=()=>{closeDrawer();messages=[];saveMessages();renderHistory()};
+$("savedFactsButton").onclick=()=>{closeDrawer();alert(memoryReply())};
 
-$("clearMemory").onclick=()=>{
- if(confirm("Clear all saved memories for this account?")){
-  memories=[];saveMemories();alert("Saved memories cleared.")
- }
-};
-
-$("deleteConversation").onclick=()=>{
- if(confirm("Delete this account's saved conversation?")){
-  messages=[];saveMessages();renderHistory();closeSettings()
- }
-};
-
-$("clearChatButton").onclick=()=>{
- closeDrawer();
- if(confirm("Clear this conversation?")){
-  messages=[];saveMessages();renderHistory()
- }
-};
-
-$("newChatButton").onclick=()=>{
- closeDrawer();messages=[];saveMessages();renderHistory()
-};
-
-$("savedFactsButton").onclick=()=>{
- closeDrawer();alert(memoryReply())
-};
-
-applySettings();
-updateTimerDisplay();
-updateGoogleStatus();
-
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))
-}
+applySettings();renderHistory();updateTimerDisplay();updateGoogleStatus();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script>
 </body>
 </html>
