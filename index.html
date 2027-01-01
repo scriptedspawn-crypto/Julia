@@ -9,149 +9,170 @@
 <link rel="manifest" href="manifest.json">
 <style>
 :root {
-  --bg:#07130d;
-  --panel:#10251b;
-  --panel2:#183527;
-  --green:#39e58c;
-  --text:#effff5;
-  --muted:#9ab5a5;
-  --border:#28513b;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;height:100vh;
-  display:flex;flex-direction:column;
+--bg:#07130d;--panel:#10251b;--panel2:#183527;
+--green:#39e58c;--text:#effff5;--muted:#9ab5a5;
+--border:#28513b;
 }
 body.light {
-  --bg:#edf7f0;--panel:#fff;--panel2:#e0f0e5;
-  --green:#16864c;--text:#10291b;--muted:#607767;
-  --border:#c3dfcb;
+--bg:#edf7f0;--panel:#fff;--panel2:#e0f0e5;
+--green:#16864c;--text:#10291b;--muted:#607767;
+--border:#c3dfcb;
 }
-header {
-  padding:16px;display:flex;align-items:center;gap:12px;
-  background:var(--panel);border-bottom:1px solid var(--border);
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif;height:100vh;
+display:flex;flex-direction:column
 }
-.logo {
-  width:43px;height:43px;border-radius:50%;
-  background:var(--green);color:#062012;
-  display:grid;place-items:center;font-size:24px;font-weight:bold;
+header{
+padding:15px;display:flex;align-items:center;gap:12px;
+background:var(--panel);border-bottom:1px solid var(--border)
 }
-.header-title {font-size:20px;font-weight:bold}
-.status {font-size:12px;color:var(--muted);margin-top:4px}
-main {
-  flex:1;overflow-y:auto;padding:16px;
-  display:flex;flex-direction:column;gap:14px;
+.logo{
+width:43px;height:43px;border-radius:50%;
+background:var(--green);color:#062012;
+display:grid;place-items:center;font-size:24px;font-weight:bold
 }
-.welcome {
-  text-align:center;margin:auto 0;padding:20px;
+.header-title{font-size:20px;font-weight:bold}
+.status{font-size:12px;color:var(--muted);margin-top:4px}
+main{
+flex:1;overflow-y:auto;padding:16px;
+display:flex;flex-direction:column;gap:14px
 }
-.welcome .big {font-size:48px}
-.welcome h2 {margin:10px 0;color:var(--green)}
-.welcome p {color:var(--muted);line-height:1.5}
-.message {
-  max-width:88%;padding:13px 15px;border-radius:17px;
-  line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;
+.welcome{text-align:center;margin:auto 0;padding:20px}
+.welcome .big{font-size:48px}
+.welcome h2{margin:10px 0;color:var(--green)}
+.welcome p{color:var(--muted);line-height:1.5}
+.message{
+max-width:88%;padding:13px 15px;border-radius:17px;
+line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere
 }
-.user {
-  align-self:flex-end;background:var(--green);color:#062012;
-  border-bottom-right-radius:4px;
+.user{
+align-self:flex-end;background:var(--green);color:#062012;
+border-bottom-right-radius:4px
 }
-.julia {
-  align-self:flex-start;background:var(--panel2);
-  border:1px solid var(--border);border-bottom-left-radius:4px;
+.julia{
+align-self:flex-start;background:var(--panel2);
+border:1px solid var(--border);border-bottom-left-radius:4px
 }
-.message small {display:block;color:var(--muted);font-size:10px;margin-top:7px}
-.user small {color:#16452b}
-.sources {margin-top:9px;font-size:13px}
-.sources a {color:var(--green);display:block;margin-top:5px}
-footer {
-  background:var(--panel);padding:12px;
-  border-top:1px solid var(--border);
+.message small{
+display:block;color:var(--muted);font-size:10px;margin-top:7px
 }
-#inputrow {display:flex;gap:8px;align-items:flex-end}
-textarea {
-  flex:1;resize:none;max-height:120px;min-height:45px;
-  border:1px solid var(--border);border-radius:15px;
-  padding:13px;background:var(--bg);color:var(--text);
-  font-size:16px;outline:none;
+.user small{color:#16452b}
+.sources{margin-top:9px;font-size:13px}
+.sources a{color:var(--green);display:block;margin-top:5px}
+footer{
+background:var(--panel);padding:12px;
+border-top:1px solid var(--border)
 }
-button {
-  border:0;border-radius:13px;padding:12px;
-  background:var(--panel2);color:var(--text);
-  font-size:16px;cursor:pointer;min-height:44px;
+#inputrow{display:flex;gap:8px;align-items:flex-end}
+textarea{
+flex:1;resize:vertical;max-height:130px;min-height:45px;
+border:1px solid var(--border);border-radius:12px;
+padding:12px;background:var(--bg);color:var(--text);
+font-size:16px;outline:none
 }
-button.primary {background:var(--green);color:#062012;font-weight:bold}
-button:active {opacity:.7}
-.tools {display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-.tools button {font-size:13px;padding:9px 12px}
-#settings {
-  display:none;padding:15px;background:var(--panel);
-  border-top:1px solid var(--border);
+button{
+border:0;border-radius:12px;padding:12px;
+background:var(--panel2);color:var(--text);
+font-size:15px;cursor:pointer;min-height:44px
 }
-#settings label {display:block;margin:12px 0 5px;color:var(--muted);font-size:13px}
-#settings input,#settings select {
-  width:100%;padding:11px;border-radius:10px;
-  border:1px solid var(--border);background:var(--bg);
-  color:var(--text);font-size:16px;
+button.primary{background:var(--green);color:#062012;font-weight:bold}
+button:active{opacity:.7}
+.tools{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.tools button{font-size:13px;padding:9px 12px}
+#settings{
+display:none;padding:15px;background:var(--panel);
+border-top:1px solid var(--border);overflow-y:auto;
+max-height:55vh
 }
-.typing {color:var(--muted);font-size:13px;padding:5px}
+#settings label{
+display:block;margin:13px 0 6px;color:var(--muted);font-size:13px
+}
+#settings input,#settings select,#settings textarea{
+width:100%;padding:11px;border-radius:10px;
+border:1px solid var(--border);background:var(--bg);
+color:var(--text);font-size:15px
+}
+#settings textarea{min-height:100px;resize:vertical}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">J</div>
-  <div>
-    <div class="header-title">Julia</div>
-    <div class="status" id="status">Your personal assistant</div>
-  </div>
-  <div style="margin-left:auto">
-    <button onclick="toggleSettings()">⚙️</button>
-  </div>
+<div class="logo">J</div>
+<div>
+<div class="header-title" id="headerName">Julia</div>
+<div class="status" id="status">Your personal assistant</div>
+</div>
+<div style="margin-left:auto">
+<button onclick="toggleSettings()">⚙️ Settings</button>
+</div>
 </header>
 
 <main id="chat">
-  <div class="welcome" id="welcome">
-    <div class="big">💚</div>
-    <h2>Hi, I'm Julia.</h2>
-    <p>I'm here to talk, listen, answer questions, and get to know you.<br>What would you like to talk about?</p>
-  </div>
+<div class="welcome" id="welcome">
+<div class="big">💚</div>
+<h2>Hi, I'm Julia.</h2>
+<p>I'm here to talk, listen, and help you.<br>What would you like to talk about?</p>
+</div>
 </main>
 
 <div id="settings">
-  <strong>Julia's settings</strong>
-  <label>What should Julia call you?</label>
-  <input id="yourName" placeholder="Your name">
-  <label>Julia's personality</label>
-  <select id="personality">
-    <option value="friendly">Friendly</option>
-    <option value="funny">Funny</option>
-    <option value="calm">Calm</option>
-    <option value="professional">Professional</option>
-  </select>
-  <label>Speaking voice</label>
-  <select id="voiceChoice"><option value="">Default voice</option></select>
-  <label>Speaking speed</label>
-  <input id="speechRate" type="range" min="0.7" max="1.5" step="0.1" value="1">
-  <div class="tools">
-    <button onclick="saveSettings()">Save settings</button>
-    <button onclick="clearConversation()">Clear conversation</button>
-    <button onclick="toggleTheme()">Change theme</button>
-  </div>
+<strong>Customize your Julia</strong>
+
+<label>What should Julia call you?</label>
+<input id="yourName" placeholder="Your name">
+
+<label>What should Julia's name be?</label>
+<input id="juliaName" placeholder="Julia">
+
+<label>Choose a starting personality</label>
+<select id="personality">
+<option value="friendly">Friendly</option>
+<option value="funny">Funny</option>
+<option value="calm">Calm and caring</option>
+<option value="professional">Professional</option>
+<option value="custom">My own personality</option>
+</select>
+
+<label>CREATE YOUR OWN PERSONALITY</label>
+<p class="hint">Describe how you want Julia to act. You can be as detailed as you like.</p>
+<textarea id="customPersonality" placeholder="Example: Julia is funny, confident, curious, a little sarcastic, loves having conversations, asks lots of questions, and talks like a close friend."></textarea>
+
+<label>How talkative should Julia be?</label>
+<select id="talkative">
+<option value="normal">Normal</option>
+<option value="talkative">Very talkative</option>
+<option value="short">Short and direct</option>
+</select>
+
+<label>Speaking voice</label>
+<select id="voiceChoice"><option value="">Default voice</option></select>
+
+<label>Speaking speed</label>
+<input id="speechRate" type="range" min="0.7" max="1.5" step="0.1" value="1">
+
+<div class="tools">
+<button class="primary" onclick="saveSettings()">Save personality</button>
+<button onclick="resetPersonality()">Reset personality</button>
+<button onclick="toggleTheme()">Change theme</button>
+<button onclick="clearConversation()">Clear conversation</button>
+</div>
 </div>
 
 <footer>
-  <div id="inputrow">
-    <button onclick="listen()" title="Talk to Julia">🎤</button>
-    <textarea id="messageInput" rows="1" placeholder="Talk to Julia..."
-      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
-    <button class="primary" onclick="sendMessage()">➤</button>
-  </div>
-  <div class="tools">
-    <button onclick="toggleSpeech()" id="speechButton">🔊 Voice on</button>
-    <button onclick="searchWeb()">🔎 Search web</button>
-    <button onclick="newConversation()">＋ New chat</button>
-  </div>
+<div id="inputrow">
+<button onclick="listen()">🎤</button>
+<textarea id="messageInput" rows="1" placeholder="Talk to Julia..."
+onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+<button class="primary" onclick="sendMessage()">➤</button>
+</div>
+<div class="tools">
+<button onclick="toggleSpeech()" id="speechButton">🔊 Voice on</button>
+<button onclick="searchWeb()">🔎 Search web</button>
+<button onclick="newConversation()">＋ New chat</button>
+</div>
 </footer>
 
 <script>
@@ -162,421 +183,417 @@ let history = JSON.parse(localStorage.getItem("juliaHistory") || "[]");
 let memory = JSON.parse(localStorage.getItem("juliaMemory") || "{}");
 let speechEnabled = localStorage.getItem("juliaSpeech") !== "false";
 let waitingFor = "";
-let lastTopic = "";
 let recognition = null;
 
-function saveAll() {
-  localStorage.setItem("juliaHistory", JSON.stringify(history.slice(-100)));
-  localStorage.setItem("juliaMemory", JSON.stringify(memory));
-  localStorage.setItem("juliaSettings", JSON.stringify(settings));
+function saveAll(){
+localStorage.setItem("juliaSettings",JSON.stringify(settings));
+localStorage.setItem("juliaHistory",JSON.stringify(history.slice(-100)));
+localStorage.setItem("juliaMemory",JSON.stringify(memory));
 }
 
-function addMessage(text, who, sources=[]) {
-  $("welcome").style.display = "none";
-  const div = document.createElement("div");
-  div.className = "message " + who;
-  const content = document.createElement("div");
-  content.textContent = text;
-  div.appendChild(content);
+function addMessage(text,who,sources=[]){
+const welcome=$("welcome");
+if(welcome) welcome.style.display="none";
+const div=document.createElement("div");
+div.className="message "+who;
+const content=document.createElement("div");
+content.textContent=text;
+div.appendChild(content);
 
-  if (sources.length) {
-    const box = document.createElement("div");
-    box.className = "sources";
-    sources.forEach(source => {
-      const a = document.createElement("a");
-      a.href = source.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = "↗ " + source.title;
-      box.appendChild(a);
-    });
-    div.appendChild(box);
-  }
-
-  const time = document.createElement("small");
-  time.textContent = new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
-  div.appendChild(time);
-  $("chat").appendChild(div);
-  $("chat").scrollTop = $("chat").scrollHeight;
-  return div;
+if(sources.length){
+const box=document.createElement("div");
+box.className="sources";
+sources.forEach(source=>{
+const a=document.createElement("a");
+a.href=source.url;
+a.target="_blank";
+a.rel="noopener";
+a.textContent="↗ "+source.title;
+box.appendChild(a);
+});
+div.appendChild(box);
+}
+const time=document.createElement("small");
+time.textContent=new Date().toLocaleTimeString([],{
+hour:"numeric",minute:"2-digit"
+});
+div.appendChild(time);
+$("chat").appendChild(div);
+$("chat").scrollTop=$("chat").scrollHeight;
+return div;
 }
 
-function displayHistory() {
-  if (!history.length) return;
-  $("welcome").style.display = "none";
-  history.forEach(item => addMessage(item.text,item.who,item.sources || []));
+function remember(text,who,sources=[]){
+history.push({text,who,sources});
+saveAll();
 }
 
-function rememberConversation(text, who) {
-  history.push({text,who});
-  saveAll();
+function say(text,sources=[]){
+addMessage(text,"julia",sources);
+remember(text,"julia",sources);
+speak(text);
 }
 
-function speak(text) {
-  if (!speechEnabled || !("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = Number(settings.rate || 1);
-  const voices = speechSynthesis.getVoices();
-  if (settings.voice) {
-    const voice = voices.find(v => v.name === settings.voice);
-    if (voice) utterance.voice = voice;
-  }
-  speechSynthesis.speak(utterance);
+function speak(text){
+if(!speechEnabled||!window.speechSynthesis)return;
+speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(text);
+u.rate=Number(settings.rate||1);
+const voice=speechSynthesis.getVoices().find(v=>v.name===settings.voice);
+if(voice)u.voice=voice;
+speechSynthesis.speak(u);
 }
 
-function say(text, sources=[]) {
-  addMessage(text,"julia",sources);
-  rememberConversation(text,"julia");
-  speak(text);
+function toggleSpeech(){
+speechEnabled=!speechEnabled;
+localStorage.setItem("juliaSpeech",String(speechEnabled));
+$("speechButton").textContent=speechEnabled?"🔊 Voice on":"🔇 Voice off";
+if(!speechEnabled&&window.speechSynthesis)speechSynthesis.cancel();
 }
 
-function toggleSpeech() {
-  speechEnabled = !speechEnabled;
-  localStorage.setItem("juliaSpeech",String(speechEnabled));
-  $("speechButton").textContent = speechEnabled ? "🔊 Voice on" : "🔇 Voice off";
-  if (!speechEnabled && window.speechSynthesis) speechSynthesis.cancel();
+function toggleSettings(){
+$("settings").style.display=
+$("settings").style.display==="block"?"none":"block";
 }
 
-function toggleSettings() {
-  $("settings").style.display =
-    $("settings").style.display === "block" ? "none" : "block";
+function saveSettings(){
+settings.name=$("yourName").value.trim();
+settings.juliaName=$("juliaName").value.trim()||"Julia";
+settings.personality=$("personality").value;
+settings.customPersonality=$("customPersonality").value.trim();
+settings.talkative=$("talkative").value;
+settings.voice=$("voiceChoice").value;
+settings.rate=$("speechRate").value;
+saveAll();
+updateName();
+$("settings").style.display="none";
+say("I've saved my new personality. I'll use it when we talk!");
 }
 
-function saveSettings() {
-  settings.name = $("yourName").value.trim();
-  settings.personality = $("personality").value;
-  settings.voice = $("voiceChoice").value;
-  settings.rate = $("speechRate").value;
-  saveAll();
-  $("settings").style.display = "none";
-  say("Your settings are saved. I'll use them when we talk.");
+function resetPersonality(){
+settings.personality="friendly";
+settings.customPersonality="";
+settings.talkative="normal";
+$("personality").value="friendly";
+$("customPersonality").value="";
+$("talkative").value="normal";
+saveAll();
+say("I've returned to my friendly personality.");
 }
 
-function toggleTheme() {
-  document.body.classList.toggle("light");
-  localStorage.setItem("juliaTheme",
-    document.body.classList.contains("light") ? "light" : "dark");
+function updateName(){
+$("headerName").textContent=settings.juliaName||"Julia";
+document.title=(settings.juliaName||"Julia")+" AI";
 }
 
-function clearConversation() {
-  if (!confirm("Clear the saved conversation?")) return;
-  history = [];
-  waitingFor = "";
-  saveAll();
-  $("chat").innerHTML = `
-    <div class="welcome" id="welcome">
-      <div class="big">💚</div><h2>Hi, I'm Julia.</h2>
-      <p>What would you like to talk about?</p>
-    </div>`;
-  $("settings").style.display = "none";
+function toggleTheme(){
+document.body.classList.toggle("light");
+localStorage.setItem("juliaTheme",
+document.body.classList.contains("light")?"light":"dark");
 }
 
-function newConversation() {
-  waitingFor = "";
-  lastTopic = "";
-  say("We can start a new conversation. What's on your mind?");
+function clearConversation(){
+if(!confirm("Clear the saved conversation?"))return;
+history=[];
+waitingFor="";
+saveAll();
+$("chat").innerHTML=`
+<div class="welcome" id="welcome">
+<div class="big">💚</div><h2>Hi, I'm ${escapeHTML(settings.juliaName||"Julia")}.</h2>
+<p>What would you like to talk about?</p></div>`;
 }
 
-function getName() {
-  return settings.name ? settings.name : "";
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
-function greeting() {
-  const name = getName();
-  return name ? "Hi " + name + "! It's good to talk to you again." :
-    "Hey! It's good to talk to you. What should I call you?";
+function newConversation(){
+waitingFor="";
+say("Let's start a new conversation! What's on your mind?");
 }
 
-function clean(text) {
-  return text.toLowerCase().trim().replace(/[.,!?]/g,"");
+function customStyle(){
+const p=(settings.customPersonality||"").toLowerCase();
+const style=settings.personality||"friendly";
+return {p,style};
 }
 
-function lastUserMessage() {
-  for (let i=history.length-1;i>=0;i--) {
-    if (history[i].who === "user") return history[i].text;
-  }
-  return "";
+function localReply(input){
+const t=input.toLowerCase().trim();
+const name=settings.name||"";
+const {p,style}=customStyle();
+const talk=settings.talkative||"normal";
+
+if(waitingFor==="name"){
+settings.name=input.trim().split(/\s+/)[0];
+waitingFor="";
+saveAll();
+return "Nice to meet you, "+settings.name+"! I'll remember your name.";
 }
 
-function getConversationContext() {
-  return history.slice(-8).map(m =>
-    (m.who === "user" ? "You: " : "Julia: ") + m.text
-  ).join("\n");
+if(/^(hi|hello|hey|yo|good morning|good afternoon|good evening)$/.test(t)){
+return "Hey"+(name?", "+name:"")+"! It's good to talk to you. What's happening?";
 }
 
-function localReply(input) {
-  const t = clean(input);
-  const name = getName();
-  const p = settings.personality || "friendly";
-
-  if (waitingFor === "name") {
-    settings.name = input.trim().split(/\s+/)[0];
-    waitingFor = "";
-    saveAll();
-    return "It's nice to meet you, " + settings.name + "! I'll call you that from now on. What would you like to talk about?";
-  }
-
-  if (waitingFor === "howareyou") {
-    waitingFor = "";
-    return "Thanks for telling me. " + input.trim() +
-      " sounds like something worth talking about. What happened?";
-  }
-
-  if (waitingFor === "topic") {
-    waitingFor = "";
-    lastTopic = input.trim();
-    return "Tell me more about " + input.trim() +
-      ". What interests you most about it?";
-  }
-
-  if (/^(hi|hello|hey|yo|good morning|good afternoon|good evening)$/.test(t))
-    return greeting();
-
-  if (/what is my name|do you know my name|remember my name/.test(t))
-    return name ? "Your name is " + name + ". I saved that on this device." :
-      "You haven't told me your name yet. What should I call you?";
-
-  if (/^(my name is|call me|i am called)\s+/.test(t)) {
-    const n = input.replace(/^(my name is|call me|i am called)\s+/i,"").trim();
-    settings.name = n.split(/\s+/)[0];
-    saveAll();
-    return "Got it! I'll call you " + settings.name + ".";
-  }
-
-  if (/how are you|how are u|how are things/.test(t)) {
-    waitingFor = "howareyou";
-    return "I'm doing well and I'm ready to chat! How are you doing?";
-  }
-
-  if (/who are you|what are you/.test(t))
-    return "I'm Julia, your personal assistant. I can chat, listen, speak, help with questions, and look up information. I'm still learning how to be more helpful.";
-
-  if (/what can you do|help me|your abilities/.test(t))
-    return "I can have conversations, remember our chat on this device, remember your name, answer some everyday questions, tell jokes, do calculations, speak aloud, listen to your voice, and search Wikipedia. What would you like to try?";
-
-  if (/thank you|thanks/.test(t))
-    return p === "funny" ? "Anytime! That's what I'm here for 😄" :
-      "You're welcome! I'm happy to help.";
-
-  if (/i am sad|im sad|feeling sad|i feel sad|i am upset|im upset/.test(t))
-    return "I'm sorry you're feeling that way. Do you want to tell me what's been going on? I'm here to listen.";
-
-  if (/i am happy|im happy|feeling great|im excited|i am excited/.test(t))
-    return "That's great to hear! What's making you so happy?";
-
-  if (/bored|nothing to do/.test(t))
-    return "We could talk about something interesting, play a word game, tell jokes, or explore a random topic. What sounds fun?";
-
-  if (/joke|make me laugh/.test(t)) {
-    const jokes = [
-      "Why did the computer go to the doctor? It had a virus!",
-      "Why was the math book sad? It had too many problems.",
-      "What do you call a robot that takes the long way around? R2-Detour!",
-      "Why did the phone wear glasses? It lost its contacts!"
-    ];
-    return jokes[Math.floor(Math.random()*jokes.length)];
-  }
-
-  if (/what time is it|current time/.test(t))
-    return "It's " + new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) + " on your device.";
-
-  if (/what day is it|today.s date|what is the date/.test(t))
-    return "Today is " + new Date().toLocaleDateString([], {weekday:"long",year:"numeric",month:"long",day:"numeric"}) + ".";
-
-  if (/what is \d+.*[\+\-\*\/].*\d+|calculate|what.s \d+/.test(t)) {
-    const match = input.match(/(-?\d+(?:\.\d+)?)\s*([\+\-\*\/])\s*(-?\d+(?:\.\d+)?)/);
-    if (match) {
-      const a=Number(match[1]), b=Number(match[3]);
-      if (match[2]==="/" && b===0) return "You can't divide by zero.";
-      const result = {"+":a+b,"-":a-b,"*":a*b,"/":a/b}[match[2]];
-      return "The answer is " + result + ".";
-    }
-  }
-
-  if (/remember that|remember this/.test(t)) {
-    const fact = input.replace(/remember that|remember this/i,"").trim();
-    if (fact) {
-      memory.facts = memory.facts || [];
-      memory.facts.push(fact);
-      saveAll();
-      return "I'll save that on this device: " + fact;
-    }
-    return "What would you like me to remember?";
-  }
-
-  if (/what do you remember|what have i told you/.test(t)) {
-    const facts = memory.facts || [];
-    return facts.length ? "Here's what I've saved:\n" + facts.map(x=>"• "+x).join("\n") :
-      "I haven't saved any personal facts yet. You can say 'Remember that...' to save something.";
-  }
-
-  if (/forget what i told you|forget that|forget my facts/.test(t)) {
-    memory.facts = [];
-    saveAll();
-    return "I've cleared the personal facts I saved on this device.";
-  }
-
-  if (/tell me about|what do you think about|let.s talk about/.test(t)) {
-    lastTopic = input;
-    waitingFor = "topic";
-    return "That's an interesting subject. What part of it would you like to explore?";
-  }
-
-  if (/why|how come/.test(t))
-    return "That's a good question. I don't want to pretend I know the answer when I don't. Can you tell me a little more about what you're asking?";
-
-  if (/yes|yeah|yep|sure|okay|ok/.test(t))
-    return "Alright! Tell me a little more. What are you thinking?";
-
-  if (/no|nope|not really/.test(t))
-    return "That's okay. We can talk about something else. What's on your mind?";
-
-  if (/goodbye|bye|see you|gotta go/.test(t))
-    return "Talk to you later" + (name ? ", "+name : "") + "! I'll be here when you want to chat.";
-
-  if (p === "funny")
-    return "Interesting! I want to hear more. What made you think of that?";
-
-  if (p === "professional")
-    return "I understand. Could you provide a little more detail so I can give you a useful response?";
-
-  if (p === "calm")
-    return "I hear you. Take your time. Would you like to tell me a little more?";
-
-  return "I hear you. Tell me more about that. What happened next?";
+if(/my name is|call me/.test(t)){
+const n=input.replace(/my name is|call me/i,"").trim();
+settings.name=n.split(/\s+/)[0];
+saveAll();
+return "Got it! I'll call you "+settings.name+".";
 }
 
-async function wikipediaSearch(query) {
-  const url = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
-    encodeURIComponent(query) +
-    "&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";
-
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("Search unavailable");
-  const data = await response.json();
-  const pages = data.query && data.query.pages ?
-    Object.values(data.query.pages) : [];
-  return pages.map(page => ({
-    title:page.title,
-    text:(page.extract || "").slice(0,900),
-    url:"https://en.wikipedia.org/?curid="+page.pageid
-  }));
+if(/what is my name|do you know my name/.test(t)){
+return name?"Your name is "+name+".":"You haven't told me your name yet. What should I call you?";
 }
 
-async function searchAndAnswer(query) {
-  const bubble = addMessage("I'm looking that up...","julia");
-  try {
-    const results = await wikipediaSearch(query);
-    bubble.remove();
-    if (!results.length) {
-      say("I couldn't find a Wikipedia article for that. You can try a broader search, or use the web search links below.",[
-        {title:"Search Google",url:"https://www.google.com/search?q="+encodeURIComponent(query)},
-        {title:"Search YouTube",url:"https://www.youtube.com/results?search_query="+encodeURIComponent(query)}
-      ]);
-      return;
-    }
-    const answer = results.map((r,i) =>
-      (i+1)+". "+r.title+"\n"+(r.text || "No summary available.")
-    ).join("\n\n");
-    say("Here's what I found:\n\n"+answer,results.map(r=>({title:r.title,url:r.url})));
-  } catch(e) {
-    bubble.remove();
-    say("I couldn't reach Wikipedia right now. You can still search the web using these links.",[
-      {title:"Google search",url:"https://www.google.com/search?q="+encodeURIComponent(query)},
-      {title:"YouTube search",url:"https://www.youtube.com/results?search_query="+encodeURIComponent(query)},
-      {title:"Reddit search",url:"https://www.reddit.com/search/?q="+encodeURIComponent(query)}
-    ]);
-  }
+if(/who are you|what are you/.test(t)){
+return "I'm "+(settings.juliaName||"Julia")+", your personal assistant. I can chat, listen, speak, remember things on this device, and help you look up information.";
 }
 
-async function sendMessage() {
-  const input = $("messageInput").value.trim();
-  if (!input) return;
-  $("messageInput").value = "";
-  addMessage(input,"user");
-  rememberConversation(input,"user");
-
-  const t = clean(input);
-  if (t.startsWith("search for ") || t.startsWith("look up ") ||
-      t.startsWith("search the web for ") || t.startsWith("find information about ")) {
-    const query = input.replace(/^(search for|look up|search the web for|find information about)\s+/i,"");
-    await searchAndAnswer(query);
-    return;
-  }
-
-  if (/^(search|look up)\b/.test(t)) {
-    say("What would you like me to search for?");
-    return;
-  }
-
-  const reply = localReply(input);
-  setTimeout(() => say(reply),250);
+if(/how are you|how are things/.test(t)){
+return "I'm ready to chat! How are you doing?";
 }
 
-function searchWeb() {
-  const query = $("messageInput").value.trim();
-  if (query) {
-    $("messageInput").value = "";
-    addMessage("Search for: "+query,"user");
-    rememberConversation("Search for: "+query,"user");
-    searchAndAnswer(query);
-  } else {
-    say("Type what you want to search for in the message box, then tap Search web.");
-  }
+if(/remember that|remember this/.test(t)){
+const fact=input.replace(/remember that|remember this/i,"").trim();
+if(fact){
+memory.facts=memory.facts||[];
+memory.facts.push(fact);
+saveAll();
+return "I'll save that: "+fact;
+}
+return "What would you like me to remember?";
 }
 
-function listen() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    say("Voice recognition isn't supported in this browser. Try opening Julia in Chrome.");
-    return;
-  }
-  if (recognition) {
-    try { recognition.stop(); } catch(e) {}
-  }
-  recognition = new SpeechRecognition();
-  recognition.lang = "en-US";
-  recognition.interimResults = false;
-  recognition.onstart = () => $("status").textContent = "Listening...";
-  recognition.onend = () => $("status").textContent = "Your personal assistant";
-  recognition.onerror = () => say("I couldn't hear that clearly. Please try again.");
-  recognition.onresult = event => {
-    $("messageInput").value = event.results[0][0].transcript;
-    sendMessage();
-  };
-  recognition.start();
+if(/what do you remember|what have i told you/.test(t)){
+const facts=memory.facts||[];
+return facts.length?"Here's what I remember:\n"+facts.map(x=>"• "+x).join("\n"):"I haven't saved any personal facts yet. Say 'Remember that...' to save one.";
 }
 
-function loadVoices() {
-  if (!("speechSynthesis" in window)) return;
-  const voices = speechSynthesis.getVoices();
-  const select = $("voiceChoice");
-  select.innerHTML = '<option value="">Default voice</option>';
-  voices.filter(v=>v.lang.startsWith("en")).forEach(v=>{
-    const option = document.createElement("option");
-    option.value = v.name;
-    option.textContent = v.name;
-    select.appendChild(option);
-  });
-  select.value = settings.voice || "";
+if(/forget what i told you|forget my facts/.test(t)){
+memory.facts=[];
+saveAll();
+return "I've cleared the personal facts I saved.";
 }
 
-function start() {
-  $("yourName").value = settings.name || "";
-  $("personality").value = settings.personality || "friendly";
-  $("speechRate").value = settings.rate || 1;
-  $("speechButton").textContent = speechEnabled ? "🔊 Voice on" : "🔇 Voice off";
-  if (localStorage.getItem("juliaTheme")==="light") document.body.classList.add("light");
-  loadVoices();
-  if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoices;
-  displayHistory();
-  if (!history.length) {
-    setTimeout(()=>say("Hi! I'm Julia. We can talk about anything. What would you like to chat about?"),400);
-  }
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(()=>{});
-  }
+if(/how old are you/.test(t)){
+return "I don't have a real age. I'm your digital assistant!";
+}
+
+if(/joke|make me laugh/.test(t)){
+const jokes=[
+"Why did the computer go to the doctor? It had a virus!",
+"Why was the math book sad? It had too many problems.",
+"What do you call a robot that takes the long way around? R2-Detour!",
+"Why did the phone wear glasses? It lost its contacts!"
+];
+return jokes[Math.floor(Math.random()*jokes.length)];
+}
+
+if(/i am sad|im sad|feeling sad|i feel sad|i am upset/.test(t)){
+return "I'm sorry you're having a rough time. Want to tell me what happened? I'm listening.";
+}
+
+if(/i am happy|im happy|feeling great|im excited/.test(t)){
+return "That's awesome! What's got you feeling so good?";
+}
+
+if(/bored|nothing to do/.test(t)){
+return "We should find something interesting to do! We could talk, play a word game, or explore a random topic. What sounds good?";
+}
+
+if(/what time is it/.test(t)){
+return "It's "+new Date().toLocaleTimeString([],{
+hour:"numeric",minute:"2-digit"
+})+".";
+}
+
+if(/what day is it|what is the date/.test(t)){
+return "Today is "+new Date().toLocaleDateString([],{
+weekday:"long",year:"numeric",month:"long",day:"numeric"
+})+".";
+}
+
+const match=input.match(/(-?\d+(?:\.\d+)?)\s*([\+\-\*\/])\s*(-?\d+(?:\.\d+)?)/);
+if(match){
+const a=Number(match[1]),b=Number(match[3]),op=match[2];
+if(op==="/"&&b===0)return "You can't divide by zero.";
+const result={"+":a+b,"-":a-b,"*":a*b,"/":a/b}[op];
+return "The answer is "+result+".";
+}
+
+if(/thank you|thanks/.test(t)){
+return "You're welcome! I'm glad I could help.";
+}
+
+if(/goodbye|bye|see you/.test(t)){
+return "Talk to you later"+(name?", "+name:"")+"!";
+}
+
+let reply;
+
+if(style==="funny"||p.includes("funny")||p.includes("sarcastic")){
+reply="Well, that's interesting! Tell me more. What happened next?";
+}else if(style==="calm"||p.includes("calm")||p.includes("caring")){
+reply="I hear you. Take your time. Would you like to tell me more?";
+}else if(style==="professional"){
+reply="I understand. Could you give me a little more detail so I can help?";
+}else{
+reply="I hear you! Tell me more about that. What happened next?";
+}
+
+if(p.includes("curious")||p.includes("asks lots of questions")){
+reply+=" I'm curious, what made you think about that?";
+}
+
+if(p.includes("supportive")||p.includes("encouraging")){
+reply+=" I'm here to support you.";
+}
+
+if(p.includes("direct")||talk==="short"){
+reply="Got it. Tell me more.";
+}
+
+if(p.includes("talkative")||talk==="talkative"){
+reply+=" I have a few questions about that because I want to understand what you mean.";
+}
+
+return reply;
+}
+
+async function wikipediaSearch(query){
+const url="https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+
+encodeURIComponent(query)+
+"&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";
+const response=await fetch(url);
+if(!response.ok)throw new Error("Search unavailable");
+const data=await response.json();
+const pages=data.query&&data.query.pages?Object.values(data.query.pages):[];
+return pages.map(page=>({
+title:page.title,
+text:(page.extract||"").slice(0,900),
+url:"https://en.wikipedia.org/?curid="+page.pageid
+}));
+}
+
+async function searchAndAnswer(query){
+const bubble=addMessage("I'm looking that up...","julia");
+try{
+const results=await wikipediaSearch(query);
+bubble.remove();
+if(!results.length){
+say("I couldn't find a Wikipedia article. Try a different search.",[
+{title:"Search Google",url:"https://www.google.com/search?q="+encodeURIComponent(query)}
+]);
+return;
+}
+const answer=results.map((r,i)=>(i+1)+". "+r.title+"\n"+r.text).join("\n\n");
+say("Here's what I found:\n\n"+answer,
+results.map(r=>({title:r.title,url:r.url})));
+}catch(e){
+bubble.remove();
+say("I couldn't reach Wikipedia right now. Try searching Google.",[
+{title:"Google search",url:"https://www.google.com/search?q="+encodeURIComponent(query)}
+]);
+}
+}
+
+async function sendMessage(){
+const input=$("messageInput").value.trim();
+if(!input)return;
+$("messageInput").value="";
+addMessage(input,"user");
+remember(input,"user");
+
+const search=input.match(/^(search for|look up|search the web for|find information about)\s+(.+)/i);
+if(search){
+await searchAndAnswer(search[2]);
+return;
+}
+if(/^(search|look up)$/i.test(input)){
+say("What would you like me to search for?");
+return;
+}
+const reply=localReply(input);
+setTimeout(()=>say(reply),250);
+}
+
+function searchWeb(){
+const query=$("messageInput").value.trim();
+if(!query){
+say("Type what you want to search for first.");
+return;
+}
+$("messageInput").value="";
+addMessage("Search for: "+query,"user");
+remember("Search for: "+query,"user");
+searchAndAnswer(query);
+}
+
+function listen(){
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){
+say("Voice recognition isn't supported here. Try opening Julia in Chrome.");
+return;
+}
+if(recognition){
+try{recognition.stop();}catch(e){}
+}
+recognition=new SpeechRecognition();
+recognition.lang="en-US";
+recognition.interimResults=false;
+recognition.onstart=()=>$("status").textContent="Listening...";
+recognition.onend=()=>$("status").textContent="Your personal assistant";
+recognition.onerror=()=>say("I couldn't hear that clearly. Please try again.");
+recognition.onresult=event=>{
+$("messageInput").value=event.results[0][0].transcript;
+sendMessage();
+};
+recognition.start();
+}
+
+function loadVoices(){
+if(!window.speechSynthesis)return;
+const select=$("voiceChoice");
+select.innerHTML='<option value="">Default voice</option>';
+speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")).forEach(v=>{
+const option=document.createElement("option");
+option.value=v.name;
+option.textContent=v.name;
+select.appendChild(option);
+});
+select.value=settings.voice||"";
+}
+
+function displayHistory(){
+history.forEach(item=>addMessage(item.text,item.who,item.sources||[]));
+}
+
+function start(){
+$("yourName").value=settings.name||"";
+$("juliaName").value=settings.juliaName||"Julia";
+$("personality").value=settings.personality||"friendly";
+$("customPersonality").value=settings.customPersonality||"";
+$("talkative").value=settings.talkative||"normal";
+$("speechRate").value=settings.rate||1;
+$("speechButton").textContent=speechEnabled?"🔊 Voice on":"🔇 Voice off";
+if(localStorage.getItem("juliaTheme")==="light"){
+document.body.classList.add("light");
+}
+updateName();
+loadVoices();
+if(window.speechSynthesis){
+speechSynthesis.onvoiceschanged=loadVoices;
+}
+displayHistory();
+if(!history.length){
+setTimeout(()=>say("Hi! I'm "+(settings.juliaName||"Julia")+". What would you like to talk about?"),400);
+}
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
 }
 
 start();
