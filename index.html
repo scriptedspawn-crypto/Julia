@@ -8,15 +8,15 @@
 <title>Julia AI</title>
 <link rel="manifest" href="manifest.json">
 <style>
-:root {
+:root{
 --bg:#07130d;--panel:#10251b;--panel2:#183527;
 --green:#39e58c;--text:#effff5;--muted:#9ab5a5;
---border:#28513b;
+--border:#28513b
 }
-body.light {
+body.light{
 --bg:#edf7f0;--panel:#fff;--panel2:#e0f0e5;
 --green:#16864c;--text:#10291b;--muted:#607767;
---border:#c3dfcb;
+--border:#c3dfcb
 }
 *{box-sizing:border-box}
 body{
@@ -44,7 +44,7 @@ display:flex;flex-direction:column;gap:14px
 .welcome h2{margin:10px 0;color:var(--green)}
 .welcome p{color:var(--muted);line-height:1.5}
 .message{
-max-width:88%;padding:13px 15px;border-radius:17px;
+max-width:94%;padding:13px 15px;border-radius:17px;
 line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere
 }
 .user{
@@ -60,7 +60,7 @@ display:block;color:var(--muted);font-size:10px;margin-top:7px
 }
 .user small{color:#16452b}
 .sources{margin-top:9px;font-size:13px}
-.sources a{color:var(--green);display:block;margin-top:5px}
+.sources a{color:var(--green);display:block;margin-top:6px}
 footer{
 background:var(--panel);padding:12px;
 border-top:1px solid var(--border)
@@ -99,6 +99,7 @@ color:var(--text);font-size:15px
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">J</div>
 <div>
@@ -114,7 +115,7 @@ color:var(--text);font-size:15px
 <div class="welcome" id="welcome">
 <div class="big">💚</div>
 <h2>Hi, I'm Julia.</h2>
-<p>I'm here to talk, listen, and help you.<br>What would you like to talk about?</p>
+<p>I'm here to talk, listen, search, and help you.<br>What would you like to talk about?</p>
 </div>
 </main>
 
@@ -137,8 +138,8 @@ color:var(--text);font-size:15px
 </select>
 
 <label>CREATE YOUR OWN PERSONALITY</label>
-<p class="hint">Describe how you want Julia to act. You can be as detailed as you like.</p>
-<textarea id="customPersonality" placeholder="Example: Julia is funny, confident, curious, a little sarcastic, loves having conversations, asks lots of questions, and talks like a close friend."></textarea>
+<p class="hint">Describe how you want Julia to act.</p>
+<textarea id="customPersonality" placeholder="Example: Julia is funny, confident, curious, a little sarcastic, and talks like a close friend."></textarea>
 
 <label>How talkative should Julia be?</label>
 <select id="talkative">
@@ -176,14 +177,14 @@ onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendM
 </footer>
 
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-let settings = JSON.parse(localStorage.getItem("juliaSettings") || "{}");
-let history = JSON.parse(localStorage.getItem("juliaHistory") || "[]");
-let memory = JSON.parse(localStorage.getItem("juliaMemory") || "{}");
-let speechEnabled = localStorage.getItem("juliaSpeech") !== "false";
-let waitingFor = "";
-let recognition = null;
+let settings=JSON.parse(localStorage.getItem("juliaSettings")||"{}");
+let history=JSON.parse(localStorage.getItem("juliaHistory")||"[]");
+let memory=JSON.parse(localStorage.getItem("juliaMemory")||"{}");
+let speechEnabled=localStorage.getItem("juliaSpeech")!=="false";
+let waitingFor="";
+let recognition=null;
 
 function saveAll(){
 localStorage.setItem("juliaSettings",JSON.stringify(settings));
@@ -193,9 +194,11 @@ localStorage.setItem("juliaMemory",JSON.stringify(memory));
 
 function addMessage(text,who,sources=[]){
 const welcome=$("welcome");
-if(welcome) welcome.style.display="none";
+if(welcome)welcome.style.display="none";
+
 const div=document.createElement("div");
 div.className="message "+who;
+
 const content=document.createElement("div");
 content.textContent=text;
 div.appendChild(content);
@@ -203,6 +206,7 @@ div.appendChild(content);
 if(sources.length){
 const box=document.createElement("div");
 box.className="sources";
+
 sources.forEach(source=>{
 const a=document.createElement("a");
 a.href=source.url;
@@ -211,13 +215,16 @@ a.rel="noopener";
 a.textContent="↗ "+source.title;
 box.appendChild(a);
 });
+
 div.appendChild(box);
 }
+
 const time=document.createElement("small");
 time.textContent=new Date().toLocaleTimeString([],{
 hour:"numeric",minute:"2-digit"
 });
 div.appendChild(time);
+
 $("chat").appendChild(div);
 $("chat").scrollTop=$("chat").scrollHeight;
 return div;
@@ -237,10 +244,13 @@ speak(text);
 function speak(text){
 if(!speechEnabled||!window.speechSynthesis)return;
 speechSynthesis.cancel();
+
 const u=new SpeechSynthesisUtterance(text);
 u.rate=Number(settings.rate||1);
+
 const voice=speechSynthesis.getVoices().find(v=>v.name===settings.voice);
 if(voice)u.voice=voice;
+
 speechSynthesis.speak(u);
 }
 
@@ -248,7 +258,10 @@ function toggleSpeech(){
 speechEnabled=!speechEnabled;
 localStorage.setItem("juliaSpeech",String(speechEnabled));
 $("speechButton").textContent=speechEnabled?"🔊 Voice on":"🔇 Voice off";
-if(!speechEnabled&&window.speechSynthesis)speechSynthesis.cancel();
+
+if(!speechEnabled&&window.speechSynthesis){
+speechSynthesis.cancel();
+}
 }
 
 function toggleSettings(){
@@ -264,6 +277,7 @@ settings.customPersonality=$("customPersonality").value.trim();
 settings.talkative=$("talkative").value;
 settings.voice=$("voiceChoice").value;
 settings.rate=$("speechRate").value;
+
 saveAll();
 updateName();
 $("settings").style.display="none";
@@ -274,9 +288,11 @@ function resetPersonality(){
 settings.personality="friendly";
 settings.customPersonality="";
 settings.talkative="normal";
+
 $("personality").value="friendly";
 $("customPersonality").value="";
 $("talkative").value="normal";
+
 saveAll();
 say("I've returned to my friendly personality.");
 }
@@ -294,13 +310,17 @@ document.body.classList.contains("light")?"light":"dark");
 
 function clearConversation(){
 if(!confirm("Clear the saved conversation?"))return;
+
 history=[];
 waitingFor="";
 saveAll();
+
 $("chat").innerHTML=`
 <div class="welcome" id="welcome">
-<div class="big">💚</div><h2>Hi, I'm ${escapeHTML(settings.juliaName||"Julia")}.</h2>
-<p>What would you like to talk about?</p></div>`;
+<div class="big">💚</div>
+<h2>Hi, I'm ${escapeHTML(settings.juliaName||"Julia")}.</h2>
+<p>What would you like to talk about?</p>
+</div>`;
 }
 
 function escapeHTML(s){
@@ -315,9 +335,10 @@ say("Let's start a new conversation! What's on your mind?");
 }
 
 function customStyle(){
-const p=(settings.customPersonality||"").toLowerCase();
-const style=settings.personality||"friendly";
-return {p,style};
+return{
+p:(settings.customPersonality||"").toLowerCase(),
+style:settings.personality||"friendly"
+};
 }
 
 function localReply(input){
@@ -349,7 +370,7 @@ return name?"Your name is "+name+".":"You haven't told me your name yet. What sh
 }
 
 if(/who are you|what are you/.test(t)){
-return "I'm "+(settings.juliaName||"Julia")+", your personal assistant. I can chat, listen, speak, remember things on this device, and help you look up information.";
+return "I'm "+(settings.juliaName||"Julia")+", your personal assistant. I can chat, listen, speak, remember things on this device, and search for information.";
 }
 
 if(/how are you|how are things/.test(t)){
@@ -358,18 +379,22 @@ return "I'm ready to chat! How are you doing?";
 
 if(/remember that|remember this/.test(t)){
 const fact=input.replace(/remember that|remember this/i,"").trim();
+
 if(fact){
 memory.facts=memory.facts||[];
 memory.facts.push(fact);
 saveAll();
 return "I'll save that: "+fact;
 }
+
 return "What would you like me to remember?";
 }
 
 if(/what do you remember|what have i told you/.test(t)){
 const facts=memory.facts||[];
-return facts.length?"Here's what I remember:\n"+facts.map(x=>"• "+x).join("\n"):"I haven't saved any personal facts yet. Say 'Remember that...' to save one.";
+return facts.length?
+"Here's what I remember:\n"+facts.map(x=>"• "+x).join("\n"):
+"I haven't saved any personal facts yet. Say 'Remember that...' to save one.";
 }
 
 if(/forget what i told you|forget my facts/.test(t)){
@@ -417,9 +442,11 @@ weekday:"long",year:"numeric",month:"long",day:"numeric"
 }
 
 const match=input.match(/(-?\d+(?:\.\d+)?)\s*([\+\-\*\/])\s*(-?\d+(?:\.\d+)?)/);
+
 if(match){
 const a=Number(match[1]),b=Number(match[3]),op=match[2];
 if(op==="/"&&b===0)return "You can't divide by zero.";
+
 const result={"+":a+b,"-":a-b,"*":a*b,"/":a/b}[op];
 return "The answer is "+result+".";
 }
@@ -463,112 +490,464 @@ reply+=" I have a few questions about that because I want to understand what you
 return reply;
 }
 
+/* GOOGLE SEARCH
+The browser may block Google's page from being read directly.
+If it does, Julia will provide a Google search link instead.
+*/
+async function googleSearch(query){
+const url="https://www.google.com/search?q="+encodeURIComponent(query)+"&num=10";
+
+try{
+const response=await fetch(url,{
+method:"GET",
+mode:"cors"
+});
+
+if(!response.ok)throw new Error("Google blocked access");
+
+const html=await response.text();
+const doc=new DOMParser().parseFromString(html,"text/html");
+
+const found=[];
+const seen=new Set();
+
+doc.querySelectorAll("a").forEach(a=>{
+const href=a.href;
+const title=a.innerText.trim();
+
+if(!title||!href)return;
+if(!href.startsWith("http"))return;
+if(href.includes("google.com"))return;
+if(seen.has(href))return;
+
+seen.add(href);
+found.push({
+title:title.slice(0,180),
+text:title,
+url:href,
+source:"Google"
+});
+});
+
+return found.slice(0,10);
+
+}catch(error){
+return [];
+}
+}
+
+/* YOUTUBE SEARCH
+Uses public Invidious instances. These are independent services,
+so some may be unavailable or may change their access rules.
+*/
+async function youtubeSearch(query){
+const instances=[
+"https://inv.nadeko.net",
+"https://invidious.nerdvpn.de",
+"https://invidious.privacyredirect.com",
+"https://inv.tux.pizza",
+"https://invidious.protokolla.fi"
+];
+
+for(const instance of instances){
+try{
+const url=instance+"/api/v1/search?q="+encodeURIComponent(query)+"&type=video";
+
+const response=await fetch(url,{
+method:"GET",
+mode:"cors"
+});
+
+if(!response.ok)continue;
+
+const data=await response.json();
+
+const videos=data
+.filter(item=>item.type==="video"&&item.videoId)
+.slice(0,10)
+.map(item=>({
+title:item.title||"Untitled video",
+text:[
+item.title||"",
+item.description||"",
+item.author||""
+].join(". ").slice(0,1200),
+url:"https://www.youtube.com/watch?v="+item.videoId,
+source:"YouTube"
+}));
+
+if(videos.length)return videos;
+
+}catch(error){
+continue;
+}
+}
+
+return [];
+}
+
+/* WIKIPEDIA SEARCH */
 async function wikipediaSearch(query){
 const url="https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+
 encodeURIComponent(query)+
-"&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";
+"&gsrlimit=10&gsrnamespace=0&prop=extracts&exintro=1&explaintext=1&exchars=1800&format=json&origin=*";
+
 const response=await fetch(url);
-if(!response.ok)throw new Error("Search unavailable");
+if(!response.ok)throw new Error("Wikipedia unavailable");
+
 const data=await response.json();
 const pages=data.query&&data.query.pages?Object.values(data.query.pages):[];
-return pages.map(page=>({
+
+return pages
+.sort((a,b)=>a.index-b.index)
+.map(page=>({
 title:page.title,
-text:(page.extract||"").slice(0,900),
-url:"https://en.wikipedia.org/?curid="+page.pageid
-}));
+text:(page.extract||"").slice(0,1800),
+url:"https://en.wikipedia.org/?curid="+page.pageid,
+source:"Wikipedia"
+}))
+.filter(page=>page.text.trim().length>0)
+.slice(0,10);
 }
 
-async function searchAndAnswer(query){
-const bubble=addMessage("I'm looking that up...","julia");
-try{
-const results=await wikipediaSearch(query);
-bubble.remove();
-if(!results.length){
-say("I couldn't find a Wikipedia article. Try a different search.",[
-{title:"Search Google",url:"https://www.google.com/search?q="+encodeURIComponent(query)}
+/* TEXT COMPARISON */
+const stopWords=new Set([
+"the","and","that","this","with","from","were","was","are","for",
+"its","their","they","them","have","has","had","been","being",
+"which","who","what","when","where","while","into","than","then",
+"also","often","some","many","more","most","such","over","under",
+"about","after","before","between","during","through","there",
+"these","those","his","her","she","him","but","not","can","could",
+"would","should","will","may","might","a","an","of","in","on",
+"at","to","by","as","it","is","or","be","he","we","you","i"
 ]);
+
+function words(text){
+return new Set(
+(text.toLowerCase().match(/[a-z0-9]+/g)||[])
+.filter(word=>word.length>2&&!stopWords.has(word))
+);
+}
+
+function similarity(a,b){
+const wa=words(a);
+const wb=words(b);
+
+if(!wa.size||!wb.size)return 0;
+
+let common=0;
+wa.forEach(word=>{
+if(wb.has(word))common++;
+});
+
+return common/(wa.size+wb.size-common);
+}
+
+function extractSentences(results){
+const output=[];
+
+results.forEach((result,index)=>{
+const pieces=result.text
+.replace(/\s+/g," ")
+.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
+
+pieces.forEach(piece=>{
+const text=piece.trim();
+
+if(text.length<45||text.length>450)return;
+
+output.push({
+text,
+sourceIndex:index,
+source:result.source,
+title:result.title
+});
+});
+});
+
+return output;
+}
+
+/* GROUP SIMILAR SENTENCES.
+A source is counted only once per group.
+*/
+function compareAllResults(results){
+const sentences=extractSentences(results);
+const groups=[];
+
+sentences.forEach(sentence=>{
+let bestGroup=null;
+let bestScore=0;
+
+groups.forEach(group=>{
+const score=similarity(
+sentence.text,
+group.representative.text
+);
+
+if(score>bestScore){
+bestScore=score;
+bestGroup=group;
+}
+});
+
+if(bestGroup&&bestScore>=0.48){
+if(!bestGroup.resultIndexes.has(sentence.sourceIndex)){
+bestGroup.resultIndexes.add(sentence.sourceIndex);
+bestGroup.platforms.add(sentence.source);
+}
+}else{
+groups.push({
+representative:sentence,
+resultIndexes:new Set([sentence.sourceIndex]),
+platforms:new Set([sentence.source])
+});
+}
+});
+
+groups.forEach(group=>{
+group.resultCount=group.resultIndexes.size;
+group.platformCount=group.platforms.size;
+});
+
+groups.sort((a,b)=>{
+if(b.platformCount!==a.platformCount){
+return b.platformCount-a.platformCount;
+}
+if(b.resultCount!==a.resultCount){
+return b.resultCount-a.resultCount;
+}
+return b.representative.text.length-a.representative.text.length;
+});
+
+return groups;
+}
+
+/* BUILD THE COMBINED ANSWER */
+function createSummary(results,stats){
+const groups=compareAllResults(results);
+
+if(!groups.length){
+return "I collected some results, but couldn't extract enough useful sentences to compare them.";
+}
+
+const repeated=groups.filter(group=>
+group.resultCount>=2
+);
+
+const selected=(repeated.length?repeated:groups).slice(0,8);
+
+let answer="I finished comparing the search results.\n\n";
+
+answer+="RESULTS CHECKED:\n";
+answer+="Google: "+stats.google+" results\n";
+answer+="YouTube: "+stats.youtube+" results\n";
+answer+="Wikipedia: "+stats.wikipedia+" results\n";
+answer+="Total: "+results.length+" results\n\n";
+
+if(stats.google===0){
+answer+="Google's direct results could not be accessed by the browser, so I included a Google search link instead. Google results were NOT counted in the comparison.\n\n";
+}
+
+if(stats.youtube===0){
+answer+="YouTube's public search service was unavailable, so YouTube results were NOT counted in the comparison.\n\n";
+}
+
+if(repeated.length){
+answer+="INFORMATION THAT APPEARED MORE THAN ONCE:\n\n";
+
+selected.forEach(group=>{
+const platforms=[...group.platforms].join(", ");
+
+answer+="• "+group.representative.text+"\n";
+answer+="  Found in "+group.resultCount+" results";
+if(platforms)answer+=" ("+platforms+")";
+answer+=".\n\n";
+});
+
+}else{
+answer+="I couldn't find enough repeated information to establish a common answer. Here are the most useful individual points I found:\n\n";
+
+selected.forEach(group=>{
+answer+="• "+group.representative.text+"\n\n";
+});
+}
+
+answer+="\nIMPORTANT: I grouped similar wording, not independently verified every claim. Different numbers and measurements were not added together.";
+
+return answer;
+}
+
+/* RUN ALL THREE SEARCHES */
+async function searchAndAnswer(query){
+const bubble=addMessage(
+"I'm searching Google, YouTube, and Wikipedia. Then I'll compare the results...",
+"julia"
+);
+
+$("status").textContent="Searching and comparing...";
+
+try{
+const outcomes=await Promise.allSettled([
+googleSearch(query),
+youtubeSearch(query),
+wikipediaSearch(query)
+]);
+
+const google=outcomes[0].status==="fulfilled"?outcomes[0].value:[];
+const youtube=outcomes[1].status==="fulfilled"?outcomes[1].value:[];
+const wikipedia=outcomes[2].status==="fulfilled"?outcomes[2].value:[];
+
+const results=[
+...google.slice(0,10),
+...youtube.slice(0,10),
+...wikipedia.slice(0,10)
+];
+
+const stats={
+google:google.length,
+youtube:youtube.length,
+wikipedia:wikipedia.length
+};
+
+bubble.remove();
+
+if(!results.length){
+say(
+"I couldn't retrieve results from the search services right now. You can still open the searches below.",
+[
+{title:"Google search",url:"https://www.google.com/search?q="+encodeURIComponent(query)},
+{title:"YouTube search",url:"https://www.youtube.com/results?search_query="+encodeURIComponent(query)},
+{title:"Wikipedia search",url:"https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(query)}
+]
+);
 return;
 }
-const answer=results.map((r,i)=>(i+1)+". "+r.title+"\n"+r.text).join("\n\n");
-say("Here's what I found:\n\n"+answer,
-results.map(r=>({title:r.title,url:r.url})));
-}catch(e){
+
+const answer=createSummary(results,stats);
+
+const sources=results.map(result=>({
+title:"["+result.source+"] "+result.title,
+url:result.url
+}));
+
+sources.unshift({
+title:"Open Google search",
+url:"https://www.google.com/search?q="+encodeURIComponent(query)
+});
+
+sources.unshift({
+title:"Open YouTube search",
+url:"https://www.youtube.com/results?search_query="+encodeURIComponent(query)
+});
+
+say(answer,sources);
+
+}catch(error){
 bubble.remove();
-say("I couldn't reach Wikipedia right now. Try searching Google.",[
-{title:"Google search",url:"https://www.google.com/search?q="+encodeURIComponent(query)}
-]);
+
+say(
+"Something went wrong while searching. Try again in a moment.",
+[
+{title:"Google search",url:"https://www.google.com/search?q="+encodeURIComponent(query)},
+{title:"YouTube search",url:"https://www.youtube.com/results?search_query="+encodeURIComponent(query)}
+]
+);
+
+}finally{
+$("status").textContent="Your personal assistant";
 }
 }
 
 async function sendMessage(){
 const input=$("messageInput").value.trim();
 if(!input)return;
+
 $("messageInput").value="";
 addMessage(input,"user");
 remember(input,"user");
 
 const search=input.match(/^(search for|look up|search the web for|find information about)\s+(.+)/i);
+
 if(search){
 await searchAndAnswer(search[2]);
 return;
 }
+
 if(/^(search|look up)$/i.test(input)){
 say("What would you like me to search for?");
 return;
 }
+
 const reply=localReply(input);
 setTimeout(()=>say(reply),250);
 }
 
 function searchWeb(){
 const query=$("messageInput").value.trim();
+
 if(!query){
 say("Type what you want to search for first.");
 return;
 }
+
 $("messageInput").value="";
 addMessage("Search for: "+query,"user");
 remember("Search for: "+query,"user");
+
 searchAndAnswer(query);
 }
 
 function listen(){
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+
 if(!SpeechRecognition){
 say("Voice recognition isn't supported here. Try opening Julia in Chrome.");
 return;
 }
+
 if(recognition){
 try{recognition.stop();}catch(e){}
 }
+
 recognition=new SpeechRecognition();
 recognition.lang="en-US";
 recognition.interimResults=false;
+
 recognition.onstart=()=>$("status").textContent="Listening...";
 recognition.onend=()=>$("status").textContent="Your personal assistant";
 recognition.onerror=()=>say("I couldn't hear that clearly. Please try again.");
+
 recognition.onresult=event=>{
 $("messageInput").value=event.results[0][0].transcript;
 sendMessage();
 };
+
 recognition.start();
 }
 
 function loadVoices(){
 if(!window.speechSynthesis)return;
+
 const select=$("voiceChoice");
 select.innerHTML='<option value="">Default voice</option>';
-speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")).forEach(v=>{
+
+speechSynthesis.getVoices()
+.filter(v=>v.lang.startsWith("en"))
+.forEach(v=>{
 const option=document.createElement("option");
 option.value=v.name;
 option.textContent=v.name;
 select.appendChild(option);
 });
+
 select.value=settings.voice||"";
 }
 
 function displayHistory(){
-history.forEach(item=>addMessage(item.text,item.who,item.sources||[]));
+history.forEach(item=>
+addMessage(item.text,item.who,item.sources||[])
+);
 }
 
 function start(){
@@ -578,19 +957,29 @@ $("personality").value=settings.personality||"friendly";
 $("customPersonality").value=settings.customPersonality||"";
 $("talkative").value=settings.talkative||"normal";
 $("speechRate").value=settings.rate||1;
-$("speechButton").textContent=speechEnabled?"🔊 Voice on":"🔇 Voice off";
+
+$("speechButton").textContent=
+speechEnabled?"🔊 Voice on":"🔇 Voice off";
+
 if(localStorage.getItem("juliaTheme")==="light"){
 document.body.classList.add("light");
 }
+
 updateName();
 loadVoices();
+
 if(window.speechSynthesis){
 speechSynthesis.onvoiceschanged=loadVoices;
 }
+
 displayHistory();
+
 if(!history.length){
-setTimeout(()=>say("Hi! I'm "+(settings.juliaName||"Julia")+". What would you like to talk about?"),400);
+setTimeout(()=>{
+say("Hi! I'm "+(settings.juliaName||"Julia")+". What would you like to talk about?");
+},400);
 }
+
 if("serviceWorker" in navigator){
 navigator.serviceWorker.register("./sw.js").catch(()=>{});
 }
