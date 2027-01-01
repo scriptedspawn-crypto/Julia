@@ -28,7 +28,6 @@ footer{display:flex;gap:6px}
 <header>
 <h1 id="title">Julia</h1>
 <details><summary>Change name and voice</summary>
-<label>OpenAI API key (saved only on this phone) <input id="key" type="password" autocomplete="off"></label>
 <label>Name <input id="name" value="Julia" maxlength="30"></label>
 <label>Personality <input id="vibe" value="friendly, funny and helpful" maxlength="200"></label>
 <label>Voice <select id="voice"></select></label>
@@ -45,7 +44,7 @@ footer{display:flex;gap:6px}
 <button id="send">Send</button>
 </footer>
 <script>
-const $=id=>document.getElementById(id), fields=['name','vibe','voice','pitch','rate','aloud','key'];
+const $=id=>document.getElementById(id), fields=['name','vibe','voice','pitch','rate','aloud'];
 let saved={}, chat=[], busy=false;
 try{saved=JSON.parse(localStorage.getItem('julia'))||{}}catch(e){}
 chat=saved.chat||[];
@@ -83,35 +82,36 @@ function bubble(text,mine){
 }
 chat.forEach(m=>bubble(m.content,m.role==='user'));
 if(!chat.length)bubble('Hi! Say something, or open “Change name and voice” to make me yours.');
+const jokes=['Why did the scarecrow win an award? He was outstanding in his field.','What do you call a fish with no eyes? A fsh.','Why did the bicycle fall over? It was two tired.'];
+async function answer(q){
+  const t=q.toLowerCase().trim().replace(/[?!.]+$/,'');
+  const math=t.replace(/^(what is|what's|what’s|calculate)\s+/,'').replace(/times|x/g,'*').replace(/plus/g,'+').replace(/minus/g,'-').replace(/divided by/g,'/');
+  if(/^[\d\s.+\-*\/()]+$/.test(math)&&/\d\s*[+\-*\/]/.test(math)){
+    try{return {text:'That’s '+Function('return '+math)()}}catch(e){return {text:'I couldn’t work that out.'}}
+  }
+  if(/^(hi|hello|hey)\b/.test(t))return {text:'Hey! What’s up?'};
+  if(t.includes('your name'))return {text:'I’m '+$('name').value+'.'};
+  if(t.includes('joke'))return {text:jokes[Math.floor(Math.random()*jokes.length)]};
+  if(/\bwhat time\b/.test(t))return {text:'It’s '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+  if(/\b(what day|what's the date|what is the date)\b/.test(t))return {text:'Today is '+new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})};
+  const topic=t.replace(/^(who|what|where|when)('s|’s| is| are| was| were)\s+(an? |the )?/,'');
+  try{
+    const res=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&gsrsearch='+encodeURIComponent(topic));
+    const page=Object.values((await res.json()).query.pages)[0];
+    return {text:'From Wikipedia, on '+page.title+': '+page.extract,url:'https://en.wikipedia.org/?curid='+page.pageid};
+  }catch(e){return {text:'I couldn’t find that. Try Google.',url:'https://www.google.com/search?q='+encodeURIComponent(q)}}
+}
 async function send(){
   const text=$('box').value.trim();
   if(!text||busy)return;
   busy=true;$('box').value='';bubble(text,true);
-  if(synth)synth.cancel();
   const out=bubble('Thinking…');
-  try{
-    if(!$('key').value)throw{message:'Add your API key in the settings at the top.'};
-    const msgs=[...chat.slice(-12),{role:'user',content:text}];
-    while(msgs[0].role!=='user')msgs.shift();
-    const system='You are a personal assistant named '+$('name').value+'. Personality: '+$('vibe').value+'. Reply briefly in plain text, since replies are read aloud. Search the web for current facts, comparing several sources including Reddit when useful. You cannot control the phone.';
-    const res=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('key').value.trim()},body:JSON.stringify({model:'gpt-4.1-mini',instructions:system,input:msgs,tools:[{type:'web_search'}],max_output_tokens:800})});
-    const data=await res.json();
-    if(!res.ok)throw{message:data.error&&data.error.message};
-    const parts=data.output.filter(o=>o.type==='message').flatMap(o=>o.content);
-    const r={text:parts.map(p=>p.text||'').join('')||'I couldn’t finish that. Try asking again.',sources:[...new Map(parts.flatMap(p=>p.annotations||[]).filter(a=>a.url).map(a=>[a.url,a])).values()]};
-    out.textContent=r.text;setTimeout(down,0);
-    (r.sources||[]).slice(0,5).forEach(s=>{
-      if(!/^https?:/.test(s.url))return;
-      const a=document.createElement('a');
-      a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=s.title||s.url;out.append(a);
-    });
-    chat.push({role:'user',content:text},{role:'assistant',content:r.text});
-    save();
-    if($('aloud').checked)speak(r.text);
-  }catch(e){
-    out.textContent='That didn’t go through. '+(e.message||'Try again.');
-    $('box').value=text;
-  }
+  const r=await answer(text);
+  out.textContent=r.text;
+  if(r.url){const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener';a.textContent='Read more';out.append(a)}
+  chat.push({role:'user',content:text},{role:'assistant',content:r.text});
+  save();
+  if($('aloud').checked)speak(r.text);
   busy=false;$('log').scrollTop=1e9;
 }
 $('send').onclick=send;
