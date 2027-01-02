@@ -1247,6 +1247,8 @@ window.localAnswer=q=>{
   if(!/\b(roblox|luau|script|code)\b/.test(l)||/\b(python|html|javascript|website)\b|^\s*(remember|when i say|forget when)\b/.test(l))return brain(q);
   if(/\b(list|everything)\b/.test(l))return "Roblox topics:\n"+R.map(r=>"• "+r[0]).join("\n")+"\n• fly, door, coin, kill brick, leaderboard\n\nTry: roblox sprint script";
   const hit=R.find(r=>new RegExp("\\b("+r[1]+")").test(l));
+  /* a plain "button" means a web button unless you mention Roblox */
+  if(hit&&hit[0]==="gui button"&&!/\b(roblox|luau|gui)\b/.test(l))return brain(q);
   return hit?"Roblox "+hit[0]+":\n\n"+hit[2]:brain(q);
 };
 })();
@@ -1384,5 +1386,126 @@ window.connectedCommand=async q=>{
 };
 })();
 </script>
-</body>
-</html>
+<script>
+/* HTML and JavaScript helper: explains code, reads MDN docs, saves lookups and your own snippets */
+(function(){
+"use strict";
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const saved=load("julia_webdocs"),snippets=load("julia_snippets");
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+
+const TAGS={html:"the whole page",head:"page settings",body:"everything you see",title:"the tab name",meta:"info about the page",link:"connects another file, like CSS",style:"CSS that styles the page",script:"JavaScript",div:"a box that groups things",span:"a small piece inside text",p:"a paragraph",h1:"the biggest heading",h2:"a heading",h3:"a smaller heading",h4:"a small heading",h5:"a small heading",h6:"the smallest heading",a:"a link",img:"a picture",button:"a button",input:"a box to type or pick in",textarea:"a big text box",select:"a drop-down menu",option:"one drop-down choice",form:"a group of inputs to send",label:"a name for an input",ul:"a bullet list",ol:"a numbered list",li:"one list item",table:"a table",tr:"a table row",td:"a table cell",th:"a table heading cell",header:"the top part",footer:"the bottom part",main:"the main content",nav:"navigation links",section:"a section",article:"a stand-alone piece",aside:"side content",br:"a line break",hr:"a divider line",b:"bold text",strong:"important text",i:"italic text",em:"emphasized text",canvas:"a drawing area",video:"a video player",audio:"an audio player",iframe:"another page inside this one",details:"a fold-out box",summary:"the title of a fold-out box",dialog:"a pop-up box"};
+
+/* name: path on MDN */
+const JS={};
+const add=(folder,names)=>names.split(" ").forEach(pair=>{const [name,file]=pair.split("=");JS[name.toLowerCase()]=[name,folder+(file||name.split(".").pop().toLowerCase())]});
+add("web/api/eventtarget/","addEventListener");
+add("web/api/document/","querySelector querySelectorAll getElementById createElement");
+add("web/api/node/","appendChild textContent");
+add("web/api/element/","innerHTML classList");
+add("web/api/window/","localStorage setTimeout setInterval fetch alert");
+add("web/api/console/","console.log=log_static");
+add("web/javascript/reference/global_objects/math/","Math.random Math.floor Math.round");
+add("web/javascript/reference/global_objects/json/","JSON.parse JSON.stringify");
+add("web/javascript/reference/global_objects/array/","forEach map filter find push pop join includes");
+add("web/javascript/reference/global_objects/string/","split replace");
+add("web/javascript/reference/global_objects/","Promise");
+add("web/javascript/reference/statements/","const let var if=if...else for while return function class async=async_function try=try...catch");
+add("web/javascript/reference/operators/","await");
+add("web/javascript/reference/functions/","arrow=arrow_functions");
+
+function asked(q){
+  const m=q.trim().replace(/arrow functions?/i,"arrow").match(/^(?:what is|what's|whats|what does|explain|look up|tell me about)\s+(?:an? |the )?(<\/?)?\.?([A-Za-z][\w.]*)(?:\(\))?>?(\s+(?:tag|element|method|function|statement|keyword))?(?:\s+do)?(?:\s+in\s+(html|javascript|js))?[?.! ]*$/i);
+  if(!m)return null;
+  const word=m[2].replace(/\.+$/,"").toLowerCase(),lang=(m[4]||"").toLowerCase();
+  const htmlish=m[1]||lang==="html"||/tag|element/i.test(m[3]||""),jsish=lang==="javascript"||lang==="js";
+  if(htmlish&&has(TAGS,word))return {name:"<"+word+">",path:"web/html/reference/elements/"+(/^h[1-6]$/.test(word)?"heading_elements":word)};
+  if(has(JS,word)&&!htmlish&&(jsish||/[a-z][A-Z]|\.|^(const|await)$/.test(JS[word][0])))return {name:JS[word][0],path:JS[word][1]};
+  /* not in my list, but clearly about HTML or JavaScript: search for it */
+  if((htmlish||jsish)&&!["html","javascript","js"].includes(word))return {search:true};
+  return null;
+}
+
+function introOf(md){
+  const text=md.replace(/\r/g,"").replace(/^---\n[\s\S]*?\n---\n/,"").replace(/```[\s\S]*?```/g,"")
+    .replace(/^(\s*\{\{[^{}\n]*\}\})+\s*$/gm,"")
+    .replace(/\{\{\s*(\w+)\s*(?:\(([^{}]*)\))?\s*\}\}/g,(all,macro,args)=>{
+      const a=((args||"").match(/"[^"]*"|'[^']*'/g)||[]).map(x=>x.slice(1,-1));
+      if(!a.length)return "";
+      return /^htmlelement$/i.test(macro)?"<"+a[0]+">":a[1]||a[0];
+    });
+  const paragraph=text.split(/\n\s*\n/).map(p=>p.trim()).find(p=>/^[A-Za-z*`\[<_"]/.test(p))||"";
+  const clean=paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/\*\*|`/g,"").replace(/(^|[\s(])_([^_]+)_(?=[\s.,)]|$)/g,"$1$2").replace(/\s+/g," ");
+  return clean.length>500?clean.slice(0,500)+"...":clean;
+}
+async function docs(topic){
+  const source="\n\nFrom MDN (CC BY-SA 2.5): https://developer.mozilla.org/en-US/docs/"+topic.path;
+  if(saved[topic.path])return saved[topic.path]+source;
+  try{
+    const r=await fetch("https://raw.githubusercontent.com/mdn/content/main/files/en-us/"+topic.path+"/index.md");
+    if(!r.ok)throw new Error("error "+r.status);
+    const intro=introOf(await r.text());
+    if(!intro)throw new Error("nothing readable");
+    saved[topic.path]=topic.name+": "+intro;put("julia_webdocs",saved);
+    return saved[topic.path]+source;
+  }catch(e){return "I couldn't read the docs for "+topic.name+" ("+e.message+").\nRead them here: https://developer.mozilla.org/en-US/docs/"+topic.path}
+}
+
+const guard=q=>/^\s*(remember|when i say|forget when)\b/i.test(q);
+const strip=q=>q.replace(/^\s*(explain|what does)\b( this)?( html| javascript| js)?( code| script)?( do)?\s*:?/i,"").trim();
+function isWeb(q){
+  if(/\blocal\s+\w+\s*=|script\.Parent|:GetService\(|Instance\.new/.test(q))return false; /* that's Lua */
+  if(/<!doctype|<\/[a-z][a-z0-9]*>/i.test(q)||/^<[a-z][a-z0-9]*[\s/>]/i.test(strip(q)))return true;
+  const hits=[/\b(const|let|var)\s+[\w$]+\s*=/,/=>/,/\bfunction\b[^(\n]*\([^)]*\)\s*\{/,/document\.\w+/,/addEventListener\s*\(/,/console\.log\s*\(/,/\.onclick\s*=/,/\bif\s*\([^)]*\)\s*\{/,/\bfor\s*\([^)]*;/].filter(r=>r.test(q)).length;
+  return hits>=2||(hits===1&&/^\s*(explain|what does)\b/i.test(q));
+}
+const RULES=[
+  [/^(?:const|let|var)\s+([\w$]+)\s*=/,m=>"makes a variable called "+m[1]],
+  [/\bfunction\s+([\w$]+)/,m=>"makes a function called "+m[1]],
+  [/getElementById\(\s*["']([^"']+)/,m=>"finds the element with id "+m[1]],
+  [/querySelector(?:All)?\(\s*["']([^"']+)/,m=>"finds what matches "+m[1]],
+  [/createElement\(\s*["'](\w+)/,m=>"creates a new <"+m[1]+">"],
+  [/addEventListener\(\s*["'](\w+)/,m=>"runs code when "+m[1]+" happens"],
+  [/\.onclick\s*=/,()=>"runs code when clicked"],
+  [/console\.log\(/,()=>"writes to the console"],
+  [/\balert\(/,()=>"shows a pop-up"],
+  [/\.textContent\s*=/,()=>"changes the text"],
+  [/\.innerHTML\s*=/,()=>"replaces the HTML inside"],
+  [/classList\.(add|remove|toggle)\(/,m=>m[1]+"s a CSS class"],
+  [/\bif\s*\((.+)\)/,m=>"only continues if "+m[1]],
+  [/\belse\b/,()=>"otherwise does this"],
+  [/\b(?:for|while)\s*\(/,()=>"repeats code"],
+  [/\.forEach\(/,()=>"runs code for each item"],
+  [/\.map\(/,()=>"makes a new list by changing each item"],
+  [/\.filter\(/,()=>"keeps the items that pass a test"],
+  [/\.push\(/,()=>"adds to the end of a list"],
+  [/\bawait\b/,()=>"waits for a slow task to finish"],
+  [/\bfetch\(/,()=>"asks a web address for data"],
+  [/setTimeout\(/,()=>"runs code after a delay"],
+  [/setInterval\(/,()=>"repeats code on a timer"],
+  [/localStorage/,()=>"saves or reads data in the browser"],
+  [/Math\.random\(/,()=>"picks a random number"],
+  [/^return\b/,()=>"sends back a result or stops here"],
+  [/\+\+/,()=>"adds 1"],
+  [/\+=/,()=>"adds on to a value"]
+];
+function explain(q){
+  const code=strip(q),page=code.startsWith("<")||/<!doctype|<html|<body/i.test(code),parts=[];
+  let js=code;
+  if(page){
+    const scripts=[];
+    const markup=code.replace(/\x3Cscript\b[^>]*>([\s\S]*?)<\/script>/gi,(all,inside)=>{scripts.push(inside);return "\x3Cscript><\/script>"});
+    const tags=[...new Set([...markup.matchAll(/<([a-z][a-z0-9]*)/gi)].map(m=>m[1].toLowerCase()))];
+    parts.push("HTML in this code:\n"+tags.map(t=>"• <"+t+">: "+(has(TAGS,t)?TAGS[t]:"I don't know this one")).join("\n"));
+    js=scripts.join("\n");
+  }
+  const done=[];let unknown=0;
+  js.split("\n").map(s=>s.trim()).forEach(line=>{
+    if(!line||line.startsWith("//")||/^[{}()\[\];,]+$/.test(line))return;
+    const found=RULES.map(([re,say])=>{const m=line.match(re);return m&&say(m)}).filter(Boolean);
+    if(found.length)done.push("• "+(line.length>60?line.slice(0,60)+"...":line)+"\n  → "+found.join("; "));
+    else unknown++;
+  });
+  if(done.length)parts.push("JavaScript:\n"+done.slice(0,30).join("\n")+(done.length>30?"\n(I only showed the first 30.)":""));
+  if(unknown)parts.push("JavaScript l
