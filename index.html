@@ -1600,10 +1600,48 @@ const join=game=>/^\d+$/.test(game.target)
   ?{say:"Joining "+game.name+".",url:"roblox://placeId="+game.target,web:"https://www.roblox.com/games/start?placeId="+game.target,label:"Join "+game.name}
   :{say:"Opening "+game.name+".",url:game.target,label:"Open "+game.name};
 
+/* Blox Fruits First Sea quests: [level, quest, quest giver, island, is it a boss] */
+const QUESTS=[[10,"Monkey","Adventurer","Jungle"],[15,"Gorilla","Adventurer","Jungle"],[20,"Gorilla King","Adventurer","Jungle",1],[30,"Pirate","Pirate Adventurer","Pirate Village"],[40,"Brute","Pirate Adventurer","Pirate Village"],[55,"Bobby","Pirate Adventurer","Pirate Village",1],[60,"Desert Bandit","Desert Adventurer","Desert"],[75,"Desert Officer","Desert Adventurer","Desert"],[90,"Snow Bandit","Villager","Frozen Village"],[100,"Snowman","Villager","Frozen Village"],[105,"Yeti","Villager","Frozen Village",1],[120,"Chief Petty Officer","Marine","Marine Fortress"],[130,"Vice Admiral","Marine","Marine Fortress",1],[150,"Sky Bandit","Sky Adventurer","Skylands"],[175,"Dark Master","Sky Adventurer","Skylands"],[190,"Prisoner","Jail Keeper","Prison"],[210,"Dangerous Prisoner","Jail Keeper","Prison"],[220,"Warden","Head Jailer","Prison",1],[230,"Chief Warden","Head Jailer","Prison",1],[240,"Swan","Head Jailer","Prison",1],[250,"Toga Warrior","Colosseum Quest Giver","Colosseum"],[275,"Gladiator","Colosseum Quest Giver","Colosseum"],[300,"Military Soldier","Mayor","Magma Village"],[325,"Military Spy","Mayor","Magma Village"],[350,"Magma Admiral","Mayor","Magma Village",1],[375,"Fishman Warrior","King Neptune","Underwater City"],[400,"Fishman Commando","King Neptune","Underwater City"],[425,"Fishman Lord","King Neptune","Underwater City",1],[450,"God's Guard","Mole","Upper Skylands"],[475,"Shanda","Mole","Upper Skylands"],[500,"Wysper","Mole","Upper Skylands",1],[525,"Royal Squad","Gan Fall Adventurer","Upper Skylands"],[550,"Royal Soldier","Gan Fall Adventurer","Upper Skylands"],[575,"Thunder God","Gan Fall Adventurer","Upper Skylands",1],[625,"Galley Pirate","Freezeburg Quest Giver","Fountain City"],[650,"Galley Captain","Freezeburg Quest Giver","Fountain City"],[675,"Cyborg","Freezeburg Quest Giver","Fountain City",1]];
+const me=load("julia_blox");
+
+function questFor(level,team){
+  if(level>=700)return "Level "+level+" is past the First Sea, and I only have First Sea quests.";
+  if(level<10){
+    const marine="go to Marine Leader on Marine Starter Island and take the Trainee quest.",pirate="go to the Bandit Quest Giver on Pirate Starter Island and take the Bandit quest.";
+    return team==="marine"?"Your quest: "+marine:team==="pirate"?"Your quest: "+pirate:"Marines: "+marine+"\nPirates: "+pirate;
+  }
+  const open=QUESTS.filter(x=>x[0]<=level),normal=open.filter(x=>!x[4]).pop(),boss=open.filter(x=>x[4]).pop();
+  return "Your quest: go to "+normal[2]+" at "+normal[3]+" and take the "+normal[1]+" quest."+(boss&&boss[0]>normal[0]?"\nBoss option: "+boss[1]+".":"");
+}
+
+function blox(t){
+  const s=t.replace(/[.,]/g," ").replace(/\s+/g," ").trim()
+    .replace(/^(once|when)( i am| i'm| im)?( in)?( blox fruits| the game)? /i,"").replace(/^in blox fruits /i,"");
+  const named=/\bblo(x|cks?) ?fruits?\b/i.test(s);
+  const team=(s.match(/\b(marine|pirate)s?\b/i)||[])[1];
+  const level=+((s.match(/\b(?:level|lvl) (?:is )?(\d{1,4})\b/i)||[])[1]||0);
+  const joining=named&&/^(open|join|play|launch|start|go to)\b/i.test(s)&&(team||level||/\bquest\b/i.test(s));
+  const choosing=/^(choose|pick|select|join|be)( the| a)? (marine|pirate)s?\b/i.test(s);
+  const telling=/^(my (blox fruits )?(level|lvl) is|(i am|i'm|im)( at)? (level|lvl)|i reached level|level) \d{1,4}( in blox fruits)?$/i.test(s);
+  const asking=/^(go to|take me to|where is|where's|wheres|what is|what's|whats|show me|find)( my| the)?( next| current)? quest( giver)?( in blox fruits)?( (at|for) (level|lvl) \d+)?$/i.test(s);
+  if(!(joining||choosing||telling||asking))return null;
+  const myTeam=team?team.toLowerCase():me.team,myLevel=level||me.level;
+  const lines=[];
+  if(joining)lines.push("Joining Blox Fruits.");
+  if((joining||choosing)&&myTeam)lines.push("If you see the team screen, tap "+(myTeam==="marine"?"Marines":"Pirates")+".");
+  lines.push(myLevel?(myLevel<700?"Level "+myLevel+(level?"":" (the last you told me)")+". ":"")+questFor(myLevel,myTeam):"Tell me your level (like: my level is 50) and I'll say where your quest is.");
+  if(joining||choosing)lines.push("You do the tapping and moving. I can't control the game.");
+  const action={say:lines.join("\n"),act:()=>{if(myTeam)me.team=myTeam;if(level&&!asking)me.level=level;put("julia_blox",me)}};
+  if(joining)Object.assign(action,{url:"roblox://placeId="+GAMES["blox fruits"],web:"https://www.roblox.com/games/start?placeId="+GAMES["blox fruits"],label:"Join Blox Fruits"});
+  return action;
+}
+
 /* Works out what you asked for. Returns null if it isn't a command. */
 function parse(text){
   const t=clean(text);let m;
-  if(/^(what can you open|commands|list commands)$/i.test(t))return {say:"Try these:\n• open roblox and join blox fruits\n• open youtube and search for cats\n• google pizza near me\n• directions to the library\n• open spotify\n• call 555-123-4567\n• text 555-123-4567 saying hi\n• open settings, light mode, turn voice on\n• when I say game time, join blox fruits\n• add game (name) (roblox.com game link)"};
+  const game=blox(t);
+  if(game)return game;
+  if(/^(what can you open|commands|list commands)$/i.test(t))return {say:"Try these:\n• open roblox and join blox fruits\n• join blox fruits as marine and go to my quest\n• my level is 50, then: where is my quest\n• open youtube and search for cats\n• google pizza near me\n• directions to the library\n• open spotify\n• call 555-123-4567\n• text 555-123-4567 saying hi\n• open settings, light mode, turn voice on\n• when I say game time, join blox fruits\n• add game (name) (roblox.com game link)"};
   if(/^(open|show) (the |your )?settings$/i.test(t))return {say:"Opening settings.",act:()=>openSettings()};
   if((m=t.match(/^(?:switch to |turn on |use )?(light|dark) mode$/i)))return {say:"Switched to "+m[1].toLowerCase()+" mode.",act:()=>updateSetting("theme",m[1].toLowerCase())};
   if((m=t.match(/^turn (?:your )?voice (on|off)$/i)||t.match(/^turn (on|off) (?:your )?voice$/i))){const on=m[1].toLowerCase()==="on";return {say:"Voice is "+(on?"on":"off")+".",act:()=>updateSetting("voiceEnabled",on)}}
@@ -1670,7 +1708,7 @@ function command(q){
     const p=phrase(m[1]);if(!has(shortcuts,p))return "I don't have that shortcut.";
     delete shortcuts[p];put("julia_shortcuts",shortcuts);return "Forgotten.";
   }
-  if(!/^\s*when i say .+? (say|reply|answer) /i.test(q)&&(m=q.match(/^\s*when i say (.+?),? (?:you )?((?:open|join|play|search|google|call|text|navigate|directions|take me|launch|go to|switch|turn)\b.+)$/i))){
+  if(!/^\s*when i say .+? (say|reply|answer) /i.test(q)&&(m=q.match(/^\s*when i say (.+?),? (?:you )?((?:open|join|play|search|google|call|text|navigate|directions|take me|launch|go to|switch|turn|choose|pick|select)\b.+)$/i))){
     if(!parse(m[2]))return "I can't do \""+m[2]+"\" yet. Say \"commands\" to see what I can do.";
     shortcuts[phrase(m[1])]=m[2];put("julia_shortcuts",shortcuts);
     return "Got it! When you say \""+m[1]+"\", I'll "+m[2]+".";
@@ -1682,7 +1720,7 @@ function command(q){
 
 const brain=window.localAnswer;
 window.localAnswer=q=>{const done=command(q);return done!==null?done:brain(q)};
-document.querySelector(".status").textContent="● Ready · v2";
+document.querySelector(".status").textContent="● Ready · v3";
 })();
 </script>
 </body>
