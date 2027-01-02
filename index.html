@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,7 +92,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 <textarea id="messageInput" rows="1" placeholder="Message Julia..."></textarea>
 <button class="sendbtn" id="sendButton">↑</button>
 </div>
-<div class="hint">Julia researches multiple sources when you ask a question. Always check important information.</div>
+<div class="hint">If Julia doesn't know, she compares search results and summarizes them. Always check important information.</div>
 </footer>
 </div>
 
@@ -448,6 +447,243 @@ $("savedFactsButton").onclick=()=>{closeDrawer();alert(memoryReply())};
 
 applySettings();renderHistory();updateTimerDisplay();updateGoogleStatus();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+<script>
+/* Julia's own brain: runs in the browser. No API key, no outside AI.
+   Load it AFTER Julia's main <script>. It replaces localAnswer(). */
+(function(){
+"use strict";
+
+/* ---------- 1. Understanding words (handles typos) ---------- */
+const FIX={u:"you",ur:"your",r:"are",pls:"please",plz:"please",whats:"what is",whos:"who is",wheres:"where is",hows:"how is",im:"i am",dont:"do not",cant:"cannot",thx:"thanks",wat:"what",wut:"what"};
+function norm(s){
+  return s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\s]/g," ")
+    .split(/\s+/).filter(Boolean).map(w=>FIX[w]||w).join(" ")
+    .replace(/^(hey |ok |okay )?julia /,"").replace(/^(please |can you |could you )+/,"").replace(/ please$/,"");
+}
+function distance(a,b){
+  let row=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const next=[i];
+    for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));
+    row=next;
+  }
+  return row[b.length];
+}
+/* 1 = identical. Each word must match, allowing small typos in long words. */
+function similarity(a,b){
+  const x=a.split(" "),y=b.split(" ");
+  const same=(p,q)=>p===q||(Math.min(p.length,q.length)>3&&distance(p,q)<=(Math.max(p.length,q.length)>6?2:1));
+  const hits=x.filter(w=>y.some(v=>same(w,v))).length;
+  return hits/Math.max(x.length,y.length);
+}
+const pick=list=>list[Math.floor(Math.random()*list.length)];
+
+/* ---------- 2. What Julia knows. Add your own lines here! ---------- */
+const KNOWLEDGE=[
+ {ask:["hi","hello","hey","yo","sup","good morning","good afternoon","good evening"],say:()=>pick(["Hey","Hi","Hello"])+(settings.userName?", "+settings.userName:"")+"! What's up?"},
+ {ask:["how are you","how are you doing","how is it going"],say:["I'm doing great! How about you?","Pretty good! What can I do for you?"]},
+ {ask:["i am good","i am fine","good","great"],say:["Glad to hear it!"]},
+ {ask:["i am bored"],say:["Want a joke, a coin flip, or a math challenge?"]},
+ {ask:["thanks","thank you"],say:["You're welcome!","Anytime!"]},
+ {ask:["bye","goodbye","see you later","good night"],say:["Bye! Talk soon.","See you later!"]},
+ {ask:["who are you","what is your name"],say:()=>"I'm "+assistantName()+", your personal assistant."},
+ {ask:["who made you","who created you"],say:["You did! My brain is code inside this page."]},
+ {ask:["what can you do","help","what do you know how to do"],say:["I can chat, do math, convert units, tell the time and date, count days to holidays, flip coins, roll dice, remember things, set timers, and learn new answers.\n\nTeach me like this: when I say what is my dogs name, say Biscuit"]},
+ {ask:["how many days are in a week"],say:["7 days."]},
+ {ask:["how many days are in a year"],say:["365 days, or 366 in a leap year."]},
+ {ask:["what color is the sky"],say:["Usually blue, because air scatters blue light the most."]},
+ {ask:["why is the sky blue"],say:["Sunlight scatters off air molecules, and blue light scatters the most."]},
+ {ask:["how many planets are there","how many planets are in the solar system"],say:["8: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune."]},
+ {ask:["what is the capital of the united states","what is the capital of the usa"],say:["Washington, D.C."]},
+ {ask:["what does water boil at","what is the boiling point of water"],say:["100°C (212°F) at sea level."]}
+];
+const JOKES=["Why did the computer get cold? It left its Windows open.","Why was the math book sad? It had too many problems.","Why did the robot go on vacation? It needed to recharge.","What do you call a fake noodle? An impasta."];
+
+/* ---------- 3. Things Julia learns from you ---------- */
+let learned=[];
+try{learned=JSON.parse(localStorage.getItem("julia_learned")||"[]")}catch(e){}
+const saveLearned=()=>localStorage.setItem("julia_learned",JSON.stringify(learned));
+
+/* ---------- 4. Skills ---------- */
+function math(t){
+  let e=t.toLowerCase().replace(/^(what is|whats|what's|calculate|solve|how much is)\s+/,"").replace(/[?=]+$/,"").trim()
+    .replace(/(\d),(?=\d{3})/g,"$1").replace(/plus/g,"+").replace(/minus/g,"-")
+    .replace(/times|multiplied by|(?<=\d\s*)x(?=\s*\d)/g,"*").replace(/divided by|over/g,"/")
+    .replace(/(\d+(?:\.\d+)?)\s*(?:%|percent)\s*of\s*/g,"($1/100)*").replace(/squared/g,"**2").replace(/\^/g,"**");
+  if(!/^[\d+\-*\/().\s]+$/.test(e)||!/\d\s*\)?\s*[+\-*\/]/.test(e))return null;
+  try{const n=Function('"use strict";return ('+e+')')();return Number.isFinite(n)?"The answer is "+Number(n.toPrecision(12))+".":"That one has no number answer (check for dividing by zero)."}catch(x){return null}
+}
+const UNITS={"miles:km":v=>v*1.609344,"km:miles":v=>v/1.609344,"feet:meters":v=>v*0.3048,"meters:feet":v=>v/0.3048,"inches:cm":v=>v*2.54,"cm:inches":v=>v/2.54,"pounds:kg":v=>v*0.45359237,"kg:pounds":v=>v/0.45359237,"f:c":v=>(v-32)*5/9,"c:f":v=>v*9/5+32};
+const NAMES={mile:"miles",miles:"miles",km:"km",kilometers:"km",feet:"feet",foot:"feet",ft:"feet",meter:"meters",meters:"meters",inch:"inches",inches:"inches",cm:"cm",centimeters:"cm",pound:"pounds",pounds:"pounds",lbs:"pounds",lb:"pounds",kg:"kg",kilograms:"kg",f:"f",fahrenheit:"f",c:"c",celsius:"c"};
+function convert(t){
+  const m=t.toLowerCase().match(/(-?\d+(?:\.\d+)?)\s*(?:degrees\s*|°\s*)?([a-z]+)\s+(?:to|in|into)\s+(?:degrees\s*|°\s*)?([a-z]+)/);
+  if(!m)return null;
+  const from=NAMES[m[2]],to=NAMES[m[3]],fn=UNITS[from+":"+to];
+  return fn?m[1]+" "+from+" = "+Math.round(fn(Number(m[1]))*100)/100+" "+to+".":null;
+}
+function daysUntil(l){
+  const m=l.match(/(?:days|long) (?:until|till|to) (christmas|halloween|new years|valentines)/);
+  if(!m)return null;
+  const [mo,d]={christmas:[11,25],halloween:[9,31],"new years":[0,1],valentines:[1,14]}[m[1]];
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let when=new Date(now.getFullYear(),mo,d);
+  if(when<today)when=new Date(now.getFullYear()+1,mo,d);
+  const n=Math.round((when-today)/86400000);
+  return n===0?"It's today!":n+" days to go.";
+}
+/* "what is my favorite color" finds "my favorite color is blue" */
+function recall(l){
+  const m=l.match(/^(?:what|who|where|when) (?:is|are) my (.+)$/);
+  if(!m)return null;
+  for(let i=memories.length-1;i>=0;i--){
+    const f=memories[i].match(/^my (.+?) (is|are) (.+)$/i);
+    if(f&&similarity(norm(f[1]),m[1])>=0.99)return "Your "+f[1]+" "+f[2]+" "+f[3].replace(/[.!]+$/,"")+".";
+  }
+  return null;
+}
+
+/* ---------- 5. The brain ---------- */
+function think(q){
+  const raw=q.trim(),l=norm(raw);
+  let m;
+  if((m=raw.match(/^when i say (.+?),? (?:you )?(?:say|reply|answer) (.+)$/i))){
+    const ask=norm(m[1]);
+    learned=learned.filter(x=>x.ask!==ask);learned.push({ask,say:m[2]});saveLearned();
+    return "Got it! When you say \""+m[1]+"\", I'll say \""+m[2]+"\".";
+  }
+  if((m=raw.match(/^forget when i say (.+)$/i))){
+    const before=learned.length,ask=norm(m[1]);
+    learned=learned.filter(x=>x.ask!==ask);saveLearned();
+    return before>learned.length?"Forgotten.":"I hadn't learned that one.";
+  }
+  if((m=raw.match(/^remember (?:that )?(.+)$/i)))return rememberFact(m[1]);
+  if(/what do you (remember|know about me)/.test(l))return memoryReply();
+  if(/forget everything|clear your memories/.test(l)){memories=[];saveMemories();return "I've cleared the saved memories."}
+
+  /* Let Julia's timer, Gmail and Calendar code handle these */
+  if(/\b(timer|countdown|gmail|email|emails|inbox|calendar|schedule|event|appointment|meeting)\b/.test(l))return null;
+
+  const exact=learned.find(x=>x.ask===l);
+  if(exact)return exact.say;
+
+  const quick=recall(l)||daysUntil(l)||convert(raw)||math(raw);
+  if(quick)return quick;
+  if(/^(what is the time|what time is it|time)( now)?$/.test(l))return "It's "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".";
+  if(/^(what is (the |todays )?date|what is the date today|what day is (it|today))( today)?$/.test(l))return "Today is "+new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+".";
+  if(/\bjoke\b/.test(l))return pick(JOKES);
+  if(/flip a coin|coin flip/.test(l))return pick(["Heads!","Tails!"]);
+  if(/roll (a )?(die|dice)/.test(l))return "You rolled a "+(1+Math.floor(Math.random()*6))+".";
+  if((m=l.match(/random number (?:between|from) (\d+) (?:and|to) (\d+)/))){
+    const a=Math.min(+m[1],+m[2]),b=Math.max(+m[1],+m[2]);
+    return String(a+Math.floor(Math.random()*(b-a+1)));
+  }
+
+  /* Best match from learned answers + built-in knowledge */
+  let best=null,score=0;
+  const all=learned.map(x=>({ask:[x.ask],say:[x.say]})).concat(KNOWLEDGE.map(k=>({ask:k.ask.map(norm),say:k.say})));
+  for(const item of all)for(const a of item.ask){const s=similarity(l,a);if(s>score){score=s;best=item}}
+  if(best&&score>=0.8)return typeof best.say==="function"?best.say():pick(best.say);
+
+  /* Unknown questions go to Julia's web research; other chat gets this */
+  if(shouldResearch(raw))return null;
+  return "I don't know that one yet. Teach me like this:\nwhen I say "+raw+", say (your answer)";
+}
+window.localAnswer=think;
+})();
+</script>
+<script>
+/* Julia's research: gathers many results, then picks the points most of them share. No AI, no API key. */
+(function(){
+"use strict";
+const STOP=new Set("a an the and or of to in on for with is are was were be been being it its this that these those as at by from has have had he she they them his her their you your i me my we our who what when where why how which do does did can could would should will about tell explain please search look up find research not but also more most many some such than then into over after before other one two first".split(" "));
+const words=t=>(t.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>w.length>1&&!STOP.has(w)).map(w=>w.length>3?w.replace(/s$/,""):w);
+const plain=s=>String(s||"").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/[*_#>`|]/g," ").replace(/\[\d+\]/g,"").replace(/\s+/g," ").trim();
+
+async function wikiBatch(query,offset){
+  const url="https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)+"&gsrlimit=20&gsroffset="+offset+"&prop=extracts&exintro=1&explaintext=1&exlimit=20&format=json&origin=*";
+  const r=await fetch(url,{signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw new Error("Wikipedia "+r.status);
+  const d=await r.json();
+  return Object.values(d.query?.pages||{}).map(p=>({title:p.title,text:(p.extract||"").slice(0,2000),url:"https://en.wikipedia.org/?curid="+p.pageid,rank:offset+p.index%20}));
+}
+async function webBatch(url){
+  const r=await fetch("https://r.jina.ai/"+url,{headers:{Accept:"text/plain"},signal:AbortSignal.timeout(18000)});
+  if(!r.ok)throw new Error("Reader "+r.status);
+  const page=await r.text(),out=[],re=/\[([^\]]{8,180})\]\((https?:\/\/[^)\s]+)\)([^[]{0,400})/g;
+  let m;
+  while((m=re.exec(page))){
+    if(/\/\/[^/]*(google|bing|duckduckgo|jina|microsoft)\./.test(m[2]))continue;
+    out.push({title:plain(m[1]),url:m[2],text:plain(m[3]),rank:out.length});
+  }
+  return out;
+}
+
+function summarize(query,docs,count){
+  const q=[...new Set(words(query))];
+  const need=Math.max(1,Math.ceil(q.length/2));
+  const relevant=docs.filter(d=>{d.words=new Set(words(d.title+" "+d.text));return q.filter(w=>d.words.has(w)).length>=need});
+  const df={};relevant.forEach(d=>d.words.forEach(w=>df[w]=(df[w]||0)+1));
+  const candidates=[];
+  relevant.forEach(d=>{
+    const title=new Set(words(d.title));
+    (d.text.replace(/\b([A-Z])\./g,"$1").match(/[^.!?]+(?:\.(?=\d)[^.!?]+)*[.!?]/g)||[]).slice(0,5).forEach((s,i)=>{
+      s=s.trim();
+      const w=[...new Set(words(s))];
+      if(s.length<40||s.length>320||w.length<5)return;
+      const onTopic=q.filter(x=>w.includes(x)||title.has(x)).length;
+      if(onTopic<need)return;
+      /* how many results share most of this sentence's ideas */
+      const support=relevant.filter(o=>w.filter(x=>o.words.has(x)).length>=w.length*0.5).length;
+      const common=w.reduce((n,x)=>n+(df[x]||0),0)/w.length/relevant.length;
+      const score=(onTopic/q.length)*3+common+support/relevant.length+(i===0?0.5:0)+1.5/(1+(d.rank||0))+q.filter(x=>title.has(x)).length/Math.max(1,title.size);
+      candidates.push({s,w,support,score,doc:d});
+    });
+  });
+  candidates.sort((a,b)=>b.score-a.score);
+  const chosen=[];
+  for(const c of candidates){
+    const repeat=chosen.some(o=>c.w.filter(x=>o.w.includes(x)).length>=Math.min(c.w.length,o.w.length)*0.6);
+    if(!repeat)chosen.push(c);
+    if(chosen.length>=count)break;
+  }
+  return {chosen,relevant:relevant.length};
+}
+
+async function research(question){
+  const area=addMessage("assistant","Looking it up and comparing results...");
+  area.classList.add("typing");
+  const query=question.replace(/^(please |can you |could you )*(search( for)?|look up|find|research|tell me about|explain|information about)\s+/i,"").replace(/[?!.]+$/,"");
+  const key=words(query).join(" ")||query;
+  const e=encodeURIComponent(query);
+  const jobs=[0,20,40,60,80,100,120].map(o=>wikiBatch(key,o)).concat([
+    webBatch("https://html.duckduckgo.com/html/?q="+e),
+    webBatch("https://www.bing.com/search?q="+e),
+    webBatch("https://www.google.com/search?q="+e)
+  ]);
+  const done=await Promise.allSettled(jobs);
+  const seen=new Set(),docs=[];
+  done.forEach(j=>{if(j.status==="fulfilled")j.value.forEach(d=>{if(!seen.has(d.url)){seen.add(d.url);docs.push(d)}})});
+  const count={short:2,normal:3,detailed:6}[settings.talkativeness]||3;
+  const {chosen,relevant}=summarize(query,docs,count);
+  let html,text;
+  if(!docs.length){text="I couldn't reach any search sources. Check your internet and try again.";html=escapeHTML(text)}
+  else if(!chosen.length){text="I checked "+docs.length+" results but couldn't find a clear answer. Try asking with different words.";html=escapeHTML(text)}
+  else{
+    const summary=chosen.map(c=>c.s).join(" ");
+    const note="Checked "+docs.length+" results; "+relevant+" looked related."+(docs.length<100?" (I couldn't get 100 this time.)":"")+" Common doesn't always mean correct.";
+    const sources=[...new Map(chosen.map(c=>[c.doc.url,c.doc])).values()];
+    text=summary+"\n\n"+note;
+    html="<p>"+escapeHTML(summary)+"</p><div class=\"researchnote\">"+escapeHTML(note)+"</div><p><b>Sources</b><br>"+sources.map(d=>'<a href="'+escapeHTML(d.url)+'" target="_blank" rel="noopener">'+escapeHTML(d.title)+"</a>").join("<br>")+"</p>";
+  }
+  area.classList.remove("typing");area.innerHTML=html;
+  messages.push({role:"assistant",text});saveMessages();speak(chosen.length?chosen.map(c=>c.s).join(" "):text);
+  return text;
+}
+window.searchAndAnswer=research;
+const older=window.shouldResearch;
+window.shouldResearch=q=>/\?\s*$|^(who|what|whats|where|when|why|how|which|is|are|was|were|does|do|did|can)\b/i.test(q.trim())||older(q);
+})();
 </script>
 </body>
 </html>
