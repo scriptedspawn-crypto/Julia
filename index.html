@@ -763,11 +763,625 @@ function fixTypos(text){
   });
 }
 /* Never change what you ask Julia to save */
-const keep=q=>/^\s*(remember|when i say|forget when)\b/i.test(q);
+const keep=q=>/^\s*(remember|when i say|forget when)\b|\b(code|script|lua|luau|roblox|print)\b|[{}=();]/i.test(q);
 const brain=window.localAnswer,connected=window.connectedCommand;
 window.localAnswer=q=>brain(keep(q)?q:fixTypos(q));
-window.connectedCommand=q=>connected(/\b(gmail|e?mail|inbox)\b/i.test(q)?q:fixTypos(q));
+window.connectedCommand=q=>connected(/\b(gmail|e?mail|inbox)\b/i.test(q)||keep(q)?q:fixTypos(q));
 window.fixTypos=fixTypos;
+})();
+</script>
+<script>
+/* Ready-made code Julia can hand out. Add your own entries to CODE. */
+(function(){
+"use strict";
+const CODE=[
+{name:"roblox fly script for your own game",need:["fly"],code:`-- LocalScript in StarterPlayer > StarterCharacterScripts (Roblox Studio)
+-- Press F, or tap the Fly button on a phone
+local ContextActionService = game:GetService("ContextActionService")
+local RunService = game:GetService("RunService")
+
+local character = script.Parent
+local humanoid = character:WaitForChild("Humanoid")
+local root = character:WaitForChild("HumanoidRootPart")
+local SPEED = 50
+
+local attachment = Instance.new("Attachment")
+attachment.Parent = root
+local velocity = Instance.new("LinearVelocity")
+velocity.Attachment0 = attachment
+velocity.MaxForce = 1000000
+velocity.Enabled = false
+velocity.Parent = root
+
+local function toggle(_, state)
+    if state == Enum.UserInputState.Begin then
+        velocity.Enabled = not velocity.Enabled
+    end
+end
+ContextActionService:BindAction("Fly", toggle, true, Enum.KeyCode.F)
+ContextActionService:SetTitle("Fly", "Fly")
+
+local connection = RunService.RenderStepped:Connect(function()
+    local look = workspace.CurrentCamera.CFrame.LookVector
+    local move = humanoid.MoveDirection
+    local flat = Vector3.new(look.X, 0, look.Z)
+    local forward = flat.Magnitude > 0 and move:Dot(flat.Unit) or 0
+    velocity.VectorVelocity = (move + Vector3.new(0, look.Y * forward, 0)) * SPEED
+end)
+
+humanoid.Died:Connect(function()
+    connection:Disconnect()
+    ContextActionService:UnbindAction("Fly")
+end)`},
+{name:"roblox kill brick",need:["kill"],code:`-- Script inside a Part
+local part = script.Parent
+part.Touched:Connect(function(hit)
+    local humanoid = hit.Parent:FindFirstChildOfClass("Humanoid")
+    if humanoid then humanoid.Health = 0 end
+end)`},
+{name:"roblox leaderboard",need:["leader"],code:`-- Script in ServerScriptService
+game.Players.PlayerAdded:Connect(function(player)
+    local stats = Instance.new("Folder")
+    stats.Name = "leaderstats"
+    stats.Parent = player
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins"
+    coins.Parent = stats
+end)`},
+{name:"roblox coin",need:["coin"],code:`-- Script inside a coin Part (needs the leaderboard script)
+local coin = script.Parent
+local taken = false
+coin.Touched:Connect(function(hit)
+    local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+    if player and not taken then
+        taken = true
+        player.leaderstats.Coins.Value += 1
+        coin:Destroy()
+    end
+end)`},
+{name:"roblox door",need:["door"],code:`-- Script inside a door Part. Opens for 3 seconds when touched
+local door = script.Parent
+local busy = false
+door.Touched:Connect(function(hit)
+    if busy or not hit.Parent:FindFirstChildOfClass("Humanoid") then return end
+    busy = true
+    door.CanCollide = false
+    door.Transparency = 0.7
+    task.wait(3)
+    door.CanCollide = true
+    door.Transparency = 0
+    busy = false
+end)`},
+{name:"html page",need:["html","page|website"],code:`<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>My Page</title></head>
+<body>
+  <h1>Hello!</h1>
+  <p>This is my website.</p>
+</body>
+</html>`},
+{name:"html button",need:["button"],code:`<button id="btn">Click me</button>
+<script>
+let clicks = 0;
+document.getElementById("btn").onclick = function () {
+  clicks++;
+  this.textContent = "Clicked " + clicks + " times";
+};
+<\/script>`},
+{name:"python guessing game",need:["guess"],code:`import random
+
+secret = random.randint(1, 100)
+while True:
+    text = input("Guess 1-100: ")
+    if not text.isdigit():
+        print("Type a number")
+        continue
+    guess = int(text)
+    if guess < secret:
+        print("Higher")
+    elif guess > secret:
+        print("Lower")
+    else:
+        print("You got it!")
+        break`},
+{name:"python loop",need:["python","loop"],code:`for number in range(1, 11):
+    print(number)`},
+{name:"javascript random number",need:["random"],code:`function randomNumber(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+console.log(randomNumber(1, 10));`}
+];
+const brain=window.localAnswer;
+window.localAnswer=q=>{
+  const l=q.toLowerCase();
+  if(!/\b(code|script)\b/.test(l)||/^\s*(remember|when i say|forget when)\b/.test(l))return brain(q);
+  const hit=CODE.find(c=>c.need.every(n=>new RegExp(n).test(l)));
+  if(!hit&&window.codeTopic&&codeTopic(q))return null;
+  return hit?"Here's a "+hit.name+":\n\n"+hit.code:"I have code for these:\n"+CODE.map(c=>"• "+c.name).join("\n")+"\n\nTry: code for a roblox door";
+};
+})();
+</script>
+<script>
+/* Code Julia doesn't have saved: look it up on Stack Overflow (no key) */
+(function(){
+"use strict";
+const topic=q=>q.toLowerCase().replace(/[^a-z0-9+#. ]/g," ").replace(/\b(can|could|you|please|give|me|show|write|make|create|need|want|code|script|for|a|an|the|to|in|how|do|i|that|of|my|some|with|is|it)\b/g," ").replace(/\s+/g," ").trim();
+async function get(path){
+  const r=await fetch("https://api.stackexchange.com/2.3/"+path+"&site=stackoverflow");
+  if(!r.ok)throw new Error("Stack Overflow "+r.status);
+  return (await r.json()).items||[];
+}
+async function lookUp(q){
+  const words=topic(q),link="https://stackoverflow.com/search?q="+encodeURIComponent(words);
+  const found=(await get("search/advanced?order=desc&sort=relevance&accepted=True&pagesize=10&q="+encodeURIComponent(words))).filter(x=>x.accepted_answer_id);
+  if(found.length){
+    const answers=await get("answers/"+found.map(x=>x.accepted_answer_id).join(";")+"?pagesize=10&filter=withbody");
+    for(const question of found){
+      const answer=answers.find(a=>a.answer_id===question.accepted_answer_id);
+      if(!answer)continue;
+      const page=new DOMParser().parseFromString(answer.body,"text/html");
+      const code=[...page.querySelectorAll("pre")].map(p=>p.textContent.trim()).join("\n\n");
+      if(!code)continue;
+      const title=new DOMParser().parseFromString(question.title,"text/html").body.textContent;
+      return "Closest match on Stack Overflow: "+title+"\n\n"+code.slice(0,3000)+"\n\nFrom (CC BY-SA): https://stackoverflow.com/a/"+answer.answer_id+"\nCheck it before you run it. It may not fit what you need.";
+    }
+  }
+  return "I couldn't find code for that. Try fewer words, or search here: "+link;
+}
+const older=window.connectedCommand;
+window.codeTopic=topic;
+window.connectedCommand=q=>/\b(code|script)\b/i.test(q)&&topic(q)?lookUp(q):older(q);
+})();
+</script>
+<script>
+/* Website builder and coding lessons. No AI: ready-made templates filled in with your topic. */
+(function(){
+"use strict";
+let last="";
+const COLORS={red:"#c62828",blue:"#1565c0",green:"#2e7d32",purple:"#6a1b9a",pink:"#ad1457",orange:"#d84315",black:"#111111"};
+const page=(title,color,body,script)=>`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4;color:#222;text-align:center}
+header{background:${color};color:white;padding:30px}
+main{max-width:600px;margin:auto;padding:20px}
+button,input{font-size:18px;padding:10px;margin:5px}
+button{background:${color};color:white;border:0;border-radius:8px}
+li{list-style:none;padding:8px}
+</style>
+</head>
+<body>
+<header><h1>${title}</h1></header>
+<main>
+${body}
+</main>${script?"\n\x3Cscript>\n"+script+"\n<\/script>":""}
+</body>
+</html>`;
+
+function build(l){
+  const color=Object.keys(COLORS).find(c=>new RegExp("\\b"+c+"\\b").test(l));
+  const pickColor=COLORS[color]||COLORS.blue;
+  if(/calculator/.test(l))return page("Calculator",pickColor,`<input id="a" type="number"> <input id="b" type="number"><br>
+<button data-op="+">+</button><button data-op="-">-</button><button data-op="*">×</button><button data-op="/">÷</button>
+<h2 id="out">0</h2>`,`const ops = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => a / b };
+document.querySelectorAll("[data-op]").forEach(button => {
+  button.onclick = () => {
+    const a = Number(document.getElementById("a").value);
+    const b = Number(document.getElementById("b").value);
+    document.getElementById("out").textContent = ops[button.dataset.op](a, b);
+  };
+});`);
+  if(/to ?do/.test(l))return page("To-Do List",pickColor,`<input id="task" placeholder="New task"><button id="add">Add</button>
+<ul id="list"></ul>
+<p>Tap a task to remove it.</p>`,`document.getElementById("add").onclick = () => {
+  const box = document.getElementById("task");
+  if (!box.value.trim()) return;
+  const item = document.createElement("li");
+  item.textContent = box.value;
+  item.onclick = () => item.remove();
+  document.getElementById("list").appendChild(item);
+  box.value = "";
+};`);
+  if(/clicker/.test(l))return page("Clicker Game",pickColor,`<h2 id="score">0</h2>
+<button id="click">Click!</button><br>
+<button id="upgrade">Upgrade (cost 10)</button>`,`let score = 0, power = 1, cost = 10;
+const show = () => {
+  document.getElementById("score").textContent = score;
+  document.getElementById("upgrade").textContent = "Upgrade (cost " + cost + ")";
+};
+document.getElementById("click").onclick = () => { score += power; show(); };
+document.getElementById("upgrade").onclick = () => {
+  if (score >= cost) { score -= cost; power++; cost *= 2; show(); }
+};`);
+  const about=(l.match(/\b(?:about|for) (?!me\b)(.+)$/)||[])[1];
+  const name=(about||"my website").replace(/[^a-z0-9 ]/g,"").replace(/\b(in|with) (red|blue|green|purple|pink|orange|black)\b/g,"").trim().replace(/\b\w/g,c=>c.toUpperCase())||"My Website";
+  return page(name,pickColor,`<h2>Welcome!</h2>
+<p>This website is about ${name}. Write your own text here.</p>
+<h2>My favorite things</h2>
+<ul><li>First thing</li><li>Second thing</li><li>Third thing</li></ul>
+<button id="fun">Press me</button>`,`document.getElementById("fun").onclick = () => alert("Thanks for visiting!");`);
+}
+
+const LESSONS={
+  variable:'A variable is a named box for a value.\n\nJavaScript: let score = 5;\nPython: score = 5\nLua: local score = 5',
+  function:'A function is code you can reuse by name.\n\nfunction hello(name) {\n  return "Hi " + name;\n}\nhello("Sam");',
+  loop:'A loop repeats code.\n\nJavaScript:\nfor (let i = 1; i <= 5; i++) {\n  console.log(i);\n}',
+  "if":'An if statement runs code only when something is true.\n\nif (score > 10) {\n  console.log("You win");\n} else {\n  console.log("Keep going");\n}',
+  html:'HTML is the structure of a website.\n<h1> is a big title, <p> is a paragraph, <button> is a button.\n\nNext, ask: teach me css',
+  css:'CSS is the style of a website.\n\nh1 { color: green; font-size: 40px; }\n\nNext, ask: teach me javascript',
+  javascript:'JavaScript makes a website do things.\n\ndocument.querySelector("button").onclick = () => alert("Hi!");\n\nNext, ask: what is a variable',
+  python:'Python is a beginner-friendly language.\n\nname = input("Name? ")\nprint("Hi", name)',
+  lua:'Lua (Luau) is what Roblox uses.\n\nlocal part = script.Parent\nprint(part.Name)'
+};
+
+function save(){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([last],{type:"text/html"}));
+  a.download="website.html";a.click();
+}
+
+const brain=window.localAnswer;
+window.localAnswer=q=>{
+  if(/^\s*(remember|when i say|forget when)\b/i.test(q))return brain(q);
+  const l=q.toLowerCase().replace(/[?!.]+$/,"").trim();
+  if(/^download (it|the website|website)$/.test(l)){if(!last)return "Ask me to make a website first.";save();return "Saving website.html. If nothing happens, open Julia in Chrome."}
+  if(/\b(make|create|build)\b.*\b(website|web ?page|web ?site|calculator|to ?do|clicker)\b/.test(l)){
+    last=build(l);
+    return "Here's your code. Say \"download it\" to save it as a file.\n\n"+last;
+  }
+  const lesson=l.match(/^(?:teach me|what is|whats|explain)\s+(?:an? )?(?:about )?(variable|function|loop|if|html|css|javascript|python|lua)(?: statement)?$/);
+  if(lesson)return LESSONS[lesson[1]];
+  return brain(q);
+};
+})();
+</script>
+<script>
+/* Roblox (Luau) knowledge pack: [name, words that match, answer] */
+(function(){
+"use strict";
+const R=[
+["save data","data ?store|sav(e|ing)",`-- Script in ServerScriptService (replaces the leaderboard script)
+-- To test in Studio: Game Settings > Security > Enable Studio Access to API Services
+local Players = game:GetService("Players")
+local store = game:GetService("DataStoreService"):GetDataStore("CoinsV1")
+local loaded = {}
+
+Players.PlayerAdded:Connect(function(player)
+    local stats = Instance.new("Folder")
+    stats.Name = "leaderstats"
+    stats.Parent = player
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins"
+    coins.Parent = stats
+    local ok, saved = pcall(store.GetAsync, store, player.UserId)
+    if ok then
+        coins.Value = saved or 0
+        loaded[player] = true
+    else
+        warn("Load failed: " .. tostring(saved))
+    end
+end)
+
+local function save(player)
+    if not loaded[player] then return end -- never overwrite data that didn't load
+    local ok, err = pcall(store.SetAsync, store, player.UserId, player.leaderstats.Coins.Value)
+    if not ok then warn("Save failed: " .. tostring(err)) end
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    save(player)
+    loaded[player] = nil
+end)
+game:BindToClose(function()
+    for _, player in Players:GetPlayers() do save(player) end
+end)`],
+["remote event","remote",`-- Put a RemoteEvent named "Hello" in ReplicatedStorage
+
+-- LocalScript (client)
+local remote = game:GetService("ReplicatedStorage"):WaitForChild("Hello")
+remote:FireServer("hi")
+
+-- Script (server)
+local remote = game:GetService("ReplicatedStorage"):WaitForChild("Hello")
+remote.OnServerEvent:Connect(function(player, message)
+    -- Never trust the client: check everything it sends
+    if typeof(message) ~= "string" or #message > 100 then return end
+    print(player.Name, message)
+end)`],
+["sprint","sprint|run faster",`-- LocalScript in StarterCharacterScripts. Hold Left Shift
+local input = game:GetService("UserInputService")
+local humanoid = script.Parent:WaitForChild("Humanoid")
+
+input.InputBegan:Connect(function(key, typing)
+    if not typing and key.KeyCode == Enum.KeyCode.LeftShift then humanoid.WalkSpeed = 28 end
+end)
+input.InputEnded:Connect(function(key)
+    if key.KeyCode == Enum.KeyCode.LeftShift then humanoid.WalkSpeed = 16 end
+end)`],
+["double jump","double ?jump",`-- LocalScript in StarterCharacterScripts
+local input = game:GetService("UserInputService")
+local humanoid = script.Parent:WaitForChild("Humanoid")
+local used = false
+
+humanoid.StateChanged:Connect(function(_, new)
+    if new == Enum.HumanoidStateType.Landed then used = false end
+end)
+input.JumpRequest:Connect(function()
+    if humanoid:GetState() == Enum.HumanoidStateType.Freefall and not used then
+        used = true
+        humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)`],
+["teleport pad","teleport",`-- Script inside a pad Part. Needs a Part in Workspace named "Destination"
+local pad = script.Parent
+local target = workspace:WaitForChild("Destination")
+
+pad.Touched:Connect(function(hit)
+    local character = hit.Parent
+    if character:FindFirstChildOfClass("Humanoid") then
+        character:PivotTo(target.CFrame + Vector3.new(0, 5, 0))
+    end
+end)`],
+["tween","tween|moving|animate",`-- Script inside an anchored Part: slides back and forth
+local TweenService = game:GetService("TweenService")
+local part = script.Parent
+local info = TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+TweenService:Create(part, info, {Position = part.Position + Vector3.new(20, 0, 0)}):Play()`],
+["gui button","gui|button|screen",`-- LocalScript inside a TextButton (StarterGui > ScreenGui > TextButton)
+local button = script.Parent
+local clicks = 0
+button.Activated:Connect(function()
+    clicks += 1
+    button.Text = "Clicked " .. clicks
+end)`],
+["shop","shop|buy",`-- Script inside a Part with a ProximityPrompt. Needs leaderstats Coins
+-- Put a Tool named "Sword" in ServerStorage
+local prompt = script.Parent:WaitForChild("ProximityPrompt")
+local sword = game:GetService("ServerStorage"):WaitForChild("Sword")
+local PRICE = 50
+
+prompt.Triggered:Connect(function(player)
+    local coins = player.leaderstats.Coins
+    if player.Backpack:FindFirstChild("Sword") then return end
+    if player.Character and player.Character:FindFirstChild("Sword") then return end
+    if coins.Value >= PRICE then
+        coins.Value -= PRICE
+        sword:Clone().Parent = player.Backpack
+    end
+end)`],
+["damage brick","damage|lava",`-- Script inside a Part: 10 damage, once per second per player
+local cooldown = {}
+script.Parent.Touched:Connect(function(hit)
+    local humanoid = hit.Parent:FindFirstChildOfClass("Humanoid")
+    if humanoid and not cooldown[humanoid] then
+        cooldown[humanoid] = true
+        humanoid:TakeDamage(10)
+        task.wait(1)
+        cooldown[humanoid] = nil
+    end
+end)`],
+["NPC follow","npc|follow|zombie|enemy",`-- Script inside an unanchored NPC model (with Humanoid and HumanoidRootPart)
+local Players = game:GetService("Players")
+local npc = script.Parent
+local humanoid = npc:WaitForChild("Humanoid")
+local root = npc:WaitForChild("HumanoidRootPart")
+
+while humanoid.Health > 0 do
+    local closest, distance = nil, 60
+    for _, player in Players:GetPlayers() do
+        local target = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if target and (target.Position - root.Position).Magnitude < distance then
+            closest, distance = target, (target.Position - root.Position).Magnitude
+        end
+    end
+    if closest then humanoid:MoveTo(closest.Position) end
+    task.wait(0.2)
+end`],
+["round system","round|lobby|countdown",`-- Script in ServerScriptService
+local Players = game:GetService("Players")
+while true do
+    for i = 10, 1, -1 do
+        print("Round starts in " .. i)
+        task.wait(1)
+    end
+    if #Players:GetPlayers() >= 2 then
+        print("Round started")
+        task.wait(60)
+        print("Round over")
+    end
+end`],
+["spawning parts","spawn|clone|falling",`-- Script in ServerScriptService: drops a ball every second
+while true do
+    local ball = Instance.new("Part")
+    ball.Shape = Enum.PartType.Ball
+    ball.Size = Vector3.new(3, 3, 3)
+    ball.Position = Vector3.new(math.random(-40, 40), 50, math.random(-40, 40))
+    ball.Parent = workspace
+    game:GetService("Debris"):AddItem(ball, 10)
+    task.wait(1)
+end`],
+["script types","localscript|module|script types",`Script: runs on the server (ServerScriptService or Workspace).
+LocalScript: runs on the player's device (StarterPlayerScripts, StarterGui, StarterCharacterScripts).
+ModuleScript: shared code you load with require().
+
+-- ModuleScript named MathUtil
+local MathUtil = {}
+function MathUtil.double(n) return n * 2 end
+return MathUtil
+
+-- Using it
+local MathUtil = require(game.ReplicatedStorage.MathUtil)
+print(MathUtil.double(4))`],
+["Luau basics","basics|teach|learn",`local coins = 5                  -- variable
+local items = {"sword", "bow"}   -- list (starts at 1)
+local prices = {sword = 50}      -- dictionary
+
+if coins >= prices.sword then
+    print("Buy it")
+else
+    print("Need more")
+end
+
+for i, item in items do print(i, item) end
+for i = 1, 10 do task.wait(0.1) end
+
+local function add(a, b)
+    return a + b
+end`],
+["fixing errors","error|bug|fix|not working",`Open View > Output and read the red line. Common ones:
+
+"attempt to index nil": something before the dot doesn't exist. Check the name, or use :WaitForChild("Name").
+"is not a valid member": wrong name or not loaded yet.
+"Infinite yield possible": WaitForChild is waiting for something missing.
+Nothing happens: check the script type and where you put it.
+
+Add print("here") lines to see how far the code gets.`]
+];
+const brain=window.localAnswer;
+window.localAnswer=q=>{
+  const l=q.toLowerCase();
+  if(!/\b(roblox|luau|script|code)\b/.test(l)||/\b(python|html|javascript|website)\b|^\s*(remember|when i say|forget when)\b/.test(l))return brain(q);
+  if(/\b(list|everything)\b/.test(l))return "Roblox topics:\n"+R.map(r=>"• "+r[0]).join("\n")+"\n• fly, door, coin, kill brick, leaderboard\n\nTry: roblox sprint script";
+  const hit=R.find(r=>new RegExp("\\b("+r[1]+")").test(l));
+  return hit?"Roblox "+hit[0]+":\n\n"+hit[2]:brain(q);
+};
+})();
+</script>
+<script>
+/* Lua helper: explains code, reads Roblox's official docs, and saves what she looks up */
+(function(){
+"use strict";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem("julia_lua")||"{}")}catch(e){}
+const store=(key,value)=>{saved[key]=value;try{localStorage.setItem("julia_lua",JSON.stringify(saved))}catch(e){}};
+
+const CLASSES="TweenService Players ReplicatedStorage ServerScriptService ServerStorage UserInputService ContextActionService RunService DataStoreService MarketplaceService TeleportService PathfindingService HttpService TextChatService SoundService CollectionService Debris Lighting Workspace RemoteEvent RemoteFunction BindableEvent ModuleScript LocalScript Script BasePart Part MeshPart Model Humanoid Tool ProximityPrompt ClickDetector ScreenGui TextButton TextLabel Frame IntValue Folder Sound Animator LinearVelocity Attachment Camera Player Seat SpawnLocation Team Teams".split(" ");
+const DATATYPES="TweenInfo Vector3 CFrame Color3 UDim2 RaycastParams".split(" ");
+const TERMS={
+  pcall:"pcall runs a function safely. If it errors, your script keeps going and you get false plus the error.",
+  nil:"nil means no value.",
+  pairs:"pairs loops over every key in a table.",
+  ipairs:"ipairs loops over a list in order, starting at 1.",
+  metatable:"A metatable changes how a table behaves, such as what happens when a key is missing.",
+  coroutine:"A coroutine is a function that can pause and continue later.",
+  table:"A table holds a list or named values, like {\"a\", \"b\"} or {coins = 5}.",
+  local:"local makes a variable that only this block of code can see."
+};
+
+const guard=q=>/^\s*(remember|when i say|forget when)\b/i.test(q);
+function isLua(q){
+  const hits=[/\blocal\s+(function\s+\w+|\w+\s*=)/,/script\.Parent/,/\bGetService\s*\(/,/\bInstance\.new\s*\(/,/:Connect\s*\(/,/\btask\.\w+\s*\(/,/\bthen\b[\s\S]*\bend\b/,/\bfunction\b[\s\S]*\bend\b/,/\bgame[.:]\w+/,/\bworkspace\.\w+/,/\bprint\s*\(/].filter(r=>r.test(q)).length;
+  return hits>=2||(hits===1&&/^\s*(explain|what does)\b/i.test(q));
+}
+function asked(q){
+  const m=q.trim().match(/^(?:what is|what's|whats|what does|explain|look up|tell me about)\s+(?:an? |the )?([A-Za-z0-9]+)(?:\s+do)?(?:\s+in\s+(?:roblox|lua|luau))?[?.! ]*$/i);
+  if(!m)return null;
+  const word=m[1].toLowerCase(),roblox=/\b(roblox|lua|luau)\b/i.test(q);
+  const cls=CLASSES.concat(DATATYPES).find(c=>c.toLowerCase()===word);
+  /* Everyday words like "part" or "sound" only count if you mention Roblox */
+  if(cls&&(roblox||/[a-z][A-Z]|^CFrame$/.test(cls)))return {cls};
+  if(Object.hasOwn(TERMS,word)&&(roblox||/^(pcall|metatable|coroutine|ipairs|pairs|nil)$/.test(word)))return {term:word};
+  if(!cls&&roblox&&/[a-z][A-Z]/.test(m[1]))return {cls:m[1]};
+  return null;
+}
+
+function summaryOf(yaml){
+  const m=yaml.replace(/\r/g,"").match(/^summary:[ \t]*(.*)\n((?:[ \t]+.*\n|[ \t]*\n)*)/m);
+  if(!m)return "";
+  const first=m[1].trim();
+  const text=/^[|>][-+]?$/.test(first)?m[2]:first+" "+m[2];
+  return text.replace(/`(?:Class|Datatype|Enum|Global|Library)\.([^`|]+)(?:\|([^`]*))?`/g,(all,name,label)=>label||name)
+    .replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/`/g,"").replace(/\s+/g," ").trim().replace(/^(['"])(.*)\1$/,"$2");
+}
+async function docs(name){
+  if(saved[name])return saved[name];
+  const folder=DATATYPES.includes(name)?"datatypes":"classes";
+  const r=await fetch("https://raw.githubusercontent.com/Roblox/creator-docs/main/content/en-us/reference/engine/"+folder+"/"+name+".yaml");
+  if(!r.ok)throw new Error("error "+r.status);
+  const summary=summaryOf(await r.text());
+  if(!summary)throw new Error("no summary found");
+  store(name,summary);
+  return summary;
+}
+async function describe(names){
+  const out=[];
+  for(const name of names){
+    try{out.push(name+": "+await docs(name))}
+    catch(e){out.push(name+": I couldn't read its docs ("+e.message+").")}
+  }
+  return out.join("\n\n")+"\n\nDocs by Roblox (CC BY 4.0): https://create.roblox.com/docs/reference/engine";
+}
+
+const RULES=[
+  [/^local\s+(\w+)\s*=/,m=>"makes a variable called "+m[1]],
+  [/^(?:local\s+)?function\s+([\w.:]+)/,m=>"makes a function called "+m[1]],
+  [/:GetService\(\s*["'](\w+)["']/,m=>"gets "+m[1]],
+  [/Instance\.new\(\s*["'](\w+)["']/,m=>"creates a new "+m[1]],
+  [/:WaitForChild\(\s*["']([^"']+)["']/,m=>"waits until "+m[1]+" exists"],
+  [/:FindFirstChild\w*\(\s*["']([^"']+)["']/,m=>"looks for "+m[1]],
+  [/([\w.]+)\.(\w+):Connect\(/,m=>"runs the code inside each time "+m[1]+"."+m[2]+" happens"],
+  [/^(?:if|elseif)\s+(.+?)\s+then\b/,m=>"only continues if "+m[1]],
+  [/^else\b/,()=>"otherwise does this"],
+  [/^for\b/,()=>"repeats for each item or number"],
+  [/^while\s+(.+?)\s+do\b/,m=>"keeps repeating while "+m[1]],
+  [/task\.wait\(\s*([\d.]*)\s*\)/,m=>"waits "+(m[1]?m[1]+" seconds":"a moment")],
+  [/\bpcall\(/,()=>"runs this safely so an error won't stop the script"],
+  [/\bprint\(/,()=>"writes a message to Output"],
+  [/:Destroy\(\)/,()=>"deletes it"],
+  [/:Clone\(\)/,()=>"makes a copy"],
+  [/:FireServer\(/,()=>"sends a message to the server"],
+  [/^return\b/,()=>"stops here, sending back any result"],
+  [/^([\w.]+)\s*\+=/,m=>"adds to "+m[1]],
+  [/^([\w.]+)\s*-=/,m=>"subtracts from "+m[1]],
+  [/^([\w.]+)\.(\w+)\s*=(?!=)/,m=>"sets the "+m[2]+" of "+m[1]]
+];
+async function explain(message){
+  const code=message.replace(/^\s*(explain|what does)\b( this)?( code| script)?( do)?\s*:?/i,"");
+  const done=[];let unknown=0;
+  code.split("\n").map(s=>s.trim()).forEach(line=>{
+    if(!line||line.startsWith("--")||/^(end\b|\}|\))/.test(line))return;
+    const found=RULES.map(([re,say])=>{const m=line.match(re);return m&&say(m)}).filter(Boolean);
+    if(found.length)done.push("• "+(line.length>60?line.slice(0,60)+"...":line)+"\n  → "+found.join("; "));
+    else unknown++;
+  });
+  const names=[...new Set([...code.matchAll(/(?:GetService|Instance\.new)\s*\(\s*["'](\w+)["']/g)].map(m=>m[1]))].slice(0,5);
+  let out=done.length?"What this code does:\n"+done.slice(0,30).join("\n"):"I don't recognize these lines yet.";
+  if(done.length>30)out+="\n(I only showed the first 30.)";
+  if(unknown)out+="\n\nLines I didn't recognize: "+unknown+".";
+  if(names.length)out+="\n\nFrom Roblox's docs:\n"+await describe(names);
+  return out+"\n\nI can explain parts of code, but I can't find bugs or test it.";
+}
+
+const learnedList=q=>/^what (have|did) you (learn|learned|look(ed)? up)\b/i.test(q.trim());
+const brain=window.localAnswer,older=window.connectedCommand;
+window.localAnswer=q=>{
+  if(guard(q))return brain(q);
+  if(learnedList(q)){
+    const names=Object.keys(saved).map(k=>"• "+k.replace(/^so:/,""));
+    return names.length?"Here's what I've looked up and saved:\n"+names.join("\n"):"I haven't saved any lookups yet.";
+  }
+  return isLua(q)||asked(q)?null:brain(q);
+};
+window.connectedCommand=async q=>{
+  if(guard(q))return older(q);
+  if(isLua(q))return explain(q);
+  const a=asked(q);
+  if(a)return a.term?TERMS[a.term]:describe([a.cls]);
+  /* Lua how-to and Roblox code lookups: save what she finds */
+  const code=/\b(code|script)\b/i.test(q);
+  if((/\b(lua|luau)\b/i.test(q)&&(code||/^\s*how\b/i.test(q)))||(code&&/\broblox\b/i.test(q))){
+    const key="so:"+codeTopic(q);
+    if(saved[key])return "I looked this up before:\n\n"+saved[key];
+    const found=await older(code?q:"code "+q);
+    if(found&&found.startsWith("Closest match"))store(key,found);
+    return found;
+  }
+  return older(q);
+};
 })();
 </script>
 </body>
