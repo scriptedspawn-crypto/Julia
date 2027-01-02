@@ -171,6 +171,14 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 
 <script>
 const $=id=>document.getElementById(id);
+/* Some file viewers can't pass a timeout signal with a web request, so time out here instead */
+const browserFetch=window.fetch.bind(window);
+window.fetch=(url,options={})=>{
+  const {signal,...rest}=options;
+  let id;
+  const late=new Promise((ok,fail)=>{id=setTimeout(()=>fail(new Error("timed out")),18000)});
+  return Promise.race([browserFetch(url,rest),late]).finally(()=>clearTimeout(id));
+};
 const defaults={userName:"",assistantName:"Julia",personality:"friendly",customPersonality:"",talkativeness:"normal",theme:"dark",voiceEnabled:false,voiceName:"",speechRate:1};
 let settings={...defaults};
 let messages=[];let memories=[];let voices=[];
@@ -412,7 +420,7 @@ const typing=addMessage("assistant","Thinking...");typing.classList.add("typing"
 try{
 const connected=await connectedCommand(q);
 if(connected!==null){typing.classList.remove("typing");typing.textContent=connected;messages.push({role:"assistant",text:connected});saveMessages();speak(connected);return}
-if(shouldResearch(q)){typing.remove();await searchAndAnswer(q);return}
+if(shouldResearch(q)){typing.parentElement.remove();await searchAndAnswer(q);return}
 const fallback="I'm here! I can chat about simple things, remember facts, set timers, and help with Gmail and Calendar. If you ask me a question, I can search several public sources and compare the information I find.";
 typing.classList.remove("typing");typing.textContent=fallback;messages.push({role:"assistant",text:fallback});saveMessages();speak(fallback);
 }catch(e){typing.classList.remove("typing");typing.textContent="I couldn't complete that request: "+e.message;messages.push({role:"assistant",text:typing.textContent});saveMessages()}
@@ -543,6 +551,15 @@ function recall(l){
   return null;
 }
 
+const CAPITALS={france:"Paris",england:"London","united kingdom":"London",spain:"Madrid",italy:"Rome",germany:"Berlin",canada:"Ottawa",mexico:"Mexico City",japan:"Tokyo",china:"Beijing",india:"New Delhi",russia:"Moscow",brazil:"Brasília",australia:"Canberra",egypt:"Cairo",ireland:"Dublin",portugal:"Lisbon",greece:"Athens"};
+function capital(l){
+  const m=l.match(/^(?:what is )?(?:the )?capital (?:city )?of (.+)$/);
+  if(!m)return null;
+  const typed=m[1],swapped=c=>[...c].some((x,i)=>c.slice(0,i)+c[i+1]+x+c.slice(i+2)===typed);
+  const name=CAPITALS[typed]?typed:Object.keys(CAPITALS).find(c=>swapped(c));
+  return name?"The capital of "+name.replace(/\b\w/g,x=>x.toUpperCase())+" is "+CAPITALS[name]+".":null;
+}
+
 /* ---------- 5. The brain ---------- */
 function think(q){
   const raw=q.trim(),l=norm(raw);
@@ -567,7 +584,7 @@ function think(q){
   const exact=learned.find(x=>x.ask===l);
   if(exact)return exact.say;
 
-  const quick=recall(l)||daysUntil(l)||convert(raw)||math(raw);
+  const quick=capital(l)||recall(l)||daysUntil(l)||convert(raw)||math(raw);
   if(quick)return quick;
   if(/^(what is the time|what time is it|time)( now)?$/.test(l))return "It's "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".";
   if(/^(what is (the |todays )?date|what is the date today|what day is (it|today))( today)?$/.test(l))return "Today is "+new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+".";
@@ -606,6 +623,34 @@ async function wikiBatch(query,offset){
   if(!r.ok)throw new Error("Wikipedia "+r.status);
   const d=await r.json();
   return Object.values(d.query?.pages||{}).map(p=>({title:p.title,text:(p.extract||"").slice(0,2000),url:"https://en.wikipedia.org/?curid="+p.pageid,rank:offset+p.index%20}));
+}
+async function spellFix(q){
+  try{
+    const r=await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(q)+"&srlimit=1&srinfo=suggestion&format=json&origin=*",{signal:AbortSignal.timeout(8000)});
+    return (await r.json()).query?.searchinfo?.suggestion||q;
+  }catch(e){return q}
+}
+async function wikiAll(query){
+  const all=[];
+  for(let o=0;o<140;o+=20){
+    try{const batch=await wikiBatch(query,o);all.push(...batch);if(!batch.length)break}
+    catch(e){if(!all.length)throw e;break}
+  }
+  return all;
+}
+async function videos(query){
+  const list=await youtubeSearch(query);
+  return list.map((v,i)=>({title:v.title,url:v.url,text:v.text.replace(/^YouTube video by [^.]*\. /,""),rank:5+i}));
+}
+async function reddit(query){
+  const url="https://www.reddit.com/search.json?limit=50&q="+encodeURIComponent(query);
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(10000)});
+    if(!r.ok)throw new Error("Reddit "+r.status);
+    return (await r.json()).data.children.map((c,i)=>({title:c.data.title,url:"https://www.reddit.com"+c.data.permalink,text:plain(c.data.selftext).slice(0,1000),rank:5+i}));
+  }catch(e){
+    return webBatch("https://old.reddit.com/search?q="+encodeURIComponent(query));
+  }
 }
 async function webBatch(url){
   const r=await fetch("https://r.jina.ai/"+url,{headers:{Accept:"text/plain"},signal:AbortSignal.timeout(18000)});
@@ -654,20 +699,25 @@ async function research(question){
   const area=addMessage("assistant","Looking it up and comparing results...");
   area.classList.add("typing");
   const query=question.replace(/^(please |can you |could you )*(search( for)?|look up|find|research|tell me about|explain|information about)\s+/i,"").replace(/[?!.]+$/,"");
-  const key=words(query).join(" ")||query;
+  const typed=query.replace(/^(what('|’)?s?|who('|’)?s?|where|when|why|how)\s+(is |are |was |were |does |do |did )?/i,"");
+  const key=await spellFix(words(typed).join(" ")||query);
   const e=encodeURIComponent(query);
-  const jobs=[0,20,40,60,80,100,120].map(o=>wikiBatch(key,o)).concat([
+  const jobs=[wikiAll(key),
     webBatch("https://html.duckduckgo.com/html/?q="+e),
     webBatch("https://www.bing.com/search?q="+e),
-    webBatch("https://www.google.com/search?q="+e)
-  ]);
+    webBatch("https://www.google.com/search?q="+e),
+    videos(query),
+    reddit(query)
+  ];
   const done=await Promise.allSettled(jobs);
   const seen=new Set(),docs=[];
   done.forEach(j=>{if(j.status==="fulfilled")j.value.forEach(d=>{if(!seen.has(d.url)){seen.add(d.url);docs.push(d)}})});
+  const found=["Wikipedia","DuckDuckGo","Bing","Google","YouTube","Reddit"].map((n,i)=>n+": "+((done[i].status==="fulfilled"&&done[i].value.length)||"none")).join(" · ");
+  const links=[["Google","https://www.google.com/search?q="],["YouTube","https://www.youtube.com/results?search_query="],["Reddit","https://www.reddit.com/search/?q="]].map(x=>'<a href="'+x[1]+e+'" target="_blank" rel="noopener">Search '+x[0]+"</a>").join(" · ");
   const count={short:2,normal:3,detailed:6}[settings.talkativeness]||3;
-  const {chosen,relevant}=summarize(query,docs,count);
+  const {chosen,relevant}=summarize(key,docs,count);
   let html,text;
-  if(!docs.length){text="I couldn't reach any search sources. Check your internet and try again.";html=escapeHTML(text)}
+  if(!docs.length){const why=done[0].status==="rejected"?" Wikipedia error: "+done[0].reason.message:" Wikipedia had no matches. Check the spelling.";text="I couldn't find any results."+why;html=escapeHTML(text)}
   else if(!chosen.length){text="I checked "+docs.length+" results but couldn't find a clear answer. Try asking with different words.";html=escapeHTML(text)}
   else{
     const summary=chosen.map(c=>c.s).join(" ");
@@ -676,6 +726,7 @@ async function research(question){
     text=summary+"\n\n"+note;
     html="<p>"+escapeHTML(summary)+"</p><div class=\"researchnote\">"+escapeHTML(note)+"</div><p><b>Sources</b><br>"+sources.map(d=>'<a href="'+escapeHTML(d.url)+'" target="_blank" rel="noopener">'+escapeHTML(d.title)+"</a>").join("<br>")+"</p>";
   }
+  html+='<div class="researchnote">'+escapeHTML(found)+"</div><p>"+links+"</p>";
   area.classList.remove("typing");area.innerHTML=html;
   messages.push({role:"assistant",text});saveMessages();speak(chosen.length?chosen.map(c=>c.s).join(" "):text);
   return text;
