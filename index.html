@@ -1508,4 +1508,182 @@ function explain(q){
     else unknown++;
   });
   if(done.length)parts.push("JavaScript:\n"+done.slice(0,30).join("\n")+(done.length>30?"\n(I only showed the first 30.)":""));
-  if(unknown)parts.push("JavaScript l
+  if(unknown)parts.push("JavaScript lines I didn't recognize: "+unknown+".");
+  if(!parts.length)parts.push("I don't recognize this code yet.");
+  return parts.join("\n\n")+"\n\nI can explain parts of code, but I can't find bugs or test it.";
+}
+
+/* Your own snippets */
+function snippet(q){
+  let m=q.match(/^\s*save (?:this |my )?code as ([^:\n]{1,30}?)\s*(?::|\n)\s*([\s\S]+)$/i);
+  if(m){const name=m[1].trim().toLowerCase();snippets[name]=m[2];put("julia_snippets",snippets);return "Saved. Say \"show "+name+" code\" to get it back."}
+  m=q.trim().match(/^(show|forget)\s+(?:my )?(.+?) code$/i);
+  if(m){const name=m[2].toLowerCase();if(has(snippets,name)){if(m[1].toLowerCase()==="show")return snippets[name];delete snippets[name];put("julia_snippets",snippets);return "Forgotten."}}
+  return null;
+}
+
+const brain=window.localAnswer,older=window.connectedCommand;
+window.localAnswer=q=>{
+  if(guard(q))return brain(q);
+  const own=snippet(q);
+  if(own!==null)return own;
+  if(/^what (have|did) you (learn|learned|look(ed)? up)\b/i.test(q.trim())){
+    const lua=brain(q);
+    const mine=Object.values(saved).map(v=>"• "+v.split(": ")[0]).concat(Object.keys(snippets).map(n=>"• your code: "+n));
+    if(!mine.length)return lua;
+    return (lua.startsWith("I haven't")?"Here's what I've looked up and saved:":lua)+"\n"+mine.join("\n");
+  }
+  return asked(q)||isWeb(q)?null:brain(q);
+};
+window.connectedCommand=async q=>{
+  if(guard(q))return older(q);
+  const a=asked(q);
+  if(a&&!a.search)return docs(a);
+  if(!a&&isWeb(q))return explain(q);
+  const code=/\b(code|script)\b/i.test(q);
+  if((a&&a.search)||(/\b(html|css|javascript|js)\b/i.test(q)&&(code||/^\s*how\b/i.test(q)))){
+    /* the older lookup already remembers lua and roblox ones */
+    if(/\b(lua|luau|roblox)\b/i.test(q))return older(q);
+    const key="so:"+codeTopic(q);
+    if(saved[key])return "I looked this up before:\n\n"+saved[key].replace(/^[^\n]*: \n/,"");
+    const found=await older(code?q:"code "+q);
+    if(found&&found.startsWith("Closest match")){saved[key]=codeTopic(q)+": \n"+found;put("julia_webdocs",saved)}
+    return found;
+  }
+  return older(q);
+};
+})();
+</script>
+<script>
+/* Commands: Julia opens apps, games and sites. A web page can open things but can't tap inside them. */
+(function(){
+"use strict";
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const shortcuts=load("julia_shortcuts"),myGames=load("julia_games");
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const enc=encodeURIComponent;
+
+const GAMES={"blox fruits":"2753915549","adopt me":"920587237","brookhaven":"4924922222"};
+const NICKNAMES={"blocks fruits":"blox fruits","block fruits":"blox fruits"};
+const SITES={youtube:"https://www.youtube.com/",google:"https://www.google.com/",gmail:"https://mail.google.com/",maps:"https://www.google.com/maps","google maps":"https://www.google.com/maps",tiktok:"https://www.tiktok.com/",spotify:"https://open.spotify.com/",discord:"https://discord.com/app",instagram:"https://www.instagram.com/",snapchat:"https://www.snapchat.com/",netflix:"https://www.netflix.com/",reddit:"https://www.reddit.com/",github:"https://github.com/"};
+
+function oneTypo(a,b){
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  const x=a.slice(i),y=b.slice(i);
+  return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2));
+}
+const squash=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"").replace(/s$/,"");
+function findGame(text){
+  const typed=text.replace(/^the |\s+game$/gi,"");
+  const all=Object.assign({},GAMES,myGames),wanted=squash(NICKNAMES[typed.toLowerCase()]||typed),names=Object.keys(all);
+  const name=names.find(n=>squash(n)===wanted)||(wanted.length>4&&names.find(n=>oneTypo(squash(n),wanted)));
+  return name?{name:name.replace(/\b\w/g,c=>c.toUpperCase()),target:all[name]}:null;
+}
+const withoutName=q=>{
+  const name=assistantName().replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  return q.trim().replace(new RegExp("^(hey |ok |okay |yo )?"+name+"\\b[,!]?\\s*","i"),"");
+};
+const clean=q=>withoutName(q)
+  .replace(/^(hey |ok |okay |yo )?julia\b[,!]?\s*/i,"")
+  .replace(/^(please |can you |could you |will you |i want you to |go ahead and )+/i,"")
+  .replace(/[.!?]+$/,"").replace(/\s+(please|for me|right now)$/i,"")
+  .replace(/^[a-z]+/i,word=>{
+    const w=word.toLowerCase(),verbs=["open","join","play","launch","search"];
+    return w.length<4||verbs.includes(w)?w:verbs.find(v=>oneTypo(w,v))||word;
+  })
+  .replace(/\b(roblx|robolx|rolbox|roblex)\b/i,"roblox");
+
+const site=(say,url)=>({say,url,label:"Open"});
+const join=game=>/^\d+$/.test(game.target)
+  ?{say:"Joining "+game.name+".",url:"roblox://placeId="+game.target,web:"https://www.roblox.com/games/start?placeId="+game.target,label:"Join "+game.name}
+  :{say:"Opening "+game.name+".",url:game.target,label:"Open "+game.name};
+
+/* Works out what you asked for. Returns null if it isn't a command. */
+function parse(text){
+  const t=clean(text);let m;
+  if(/^(what can you open|commands|list commands)$/i.test(t))return {say:"Try these:\n• open roblox and join blox fruits\n• open youtube and search for cats\n• google pizza near me\n• directions to the library\n• open spotify\n• call 555-123-4567\n• text 555-123-4567 saying hi\n• open settings, light mode, turn voice on\n• when I say game time, join blox fruits\n• add game (name) (roblox.com game link)"};
+  if(/^(open|show) (the |your )?settings$/i.test(t))return {say:"Opening settings.",act:()=>openSettings()};
+  if((m=t.match(/^(?:switch to |turn on |use )?(light|dark) mode$/i)))return {say:"Switched to "+m[1].toLowerCase()+" mode.",act:()=>updateSetting("theme",m[1].toLowerCase())};
+  if((m=t.match(/^turn (?:your )?voice (on|off)$/i)||t.match(/^turn (on|off) (?:your )?voice$/i))){const on=m[1].toLowerCase()==="on";return {say:"Voice is "+(on?"on":"off")+".",act:()=>updateSetting("voiceEnabled",on)}}
+
+  if((m=t.match(/^open youtube (?:and |then )?(?:search(?: for)?|find|play|watch|look up) (.+)$/i)||t.match(/^search youtube for (.+)$/i)||t.match(/^(?:search(?: for)?|find|play|watch|look up) (.+) on youtube$/i)))
+    return site("Here are YouTube results for "+m[1]+". Tap a video to play it.","https://www.youtube.com/results?search_query="+enc(m[1]));
+  if((m=t.match(/^open google (?:and |then )?(?:search(?: for)?|look up|find) (.+)$/i)||t.match(/^search google for (.+)$/i)||t.match(/^(?:search(?: for)?|look up) (.+) on google$/i)||t.match(/^google (?!maps$)(.+)$/i)))
+    return site("Searching Google for "+m[1]+".","https://www.google.com/search?q="+enc(m[1]));
+
+  if((m=t.match(/^call (\+?[\d\s().-]{3,})$/i))){const n=m[1].replace(/[^\d+]/g,"");return {say:"Opening your phone app with "+m[1]+". You press call.",url:"tel:"+n,label:"Call"}}
+  if((m=t.match(/^(?:text|message) (\+?[\d\s().-]{3,}?)(?:\s+(?:saying|say|that)\s+(.+))?$/i))){const n=m[1].replace(/[^\d+]/g,"");return {say:"Opening your text app. You press send.",url:"sms:"+n+(m[2]?"?body="+enc(m[2]):""),label:"Open text"}}
+  if((m=t.match(/^(call|text|message) (mom|dad|grandma|grandpa|my \w+)\b/i)))return {say:"I can't see your contacts. Teach me once:\nwhen I say "+m[1]+" "+m[2]+", "+m[1]+" (their number)"};
+
+  const roblox=t.match(/^(?:open|launch|start) roblox(?:(?:,| and| then)+ (.+))?$/i);
+  if(roblox&&!roblox[1])return {say:"Opening Roblox.",url:"roblox://",web:"https://www.roblox.com/home",label:"Open Roblox"};
+  const rest=roblox?roblox[1]:t;
+  m=rest.match(/^(?:join|play|open|launch|load|go to|take me to) (.+?)( (?:on|in) roblox)?$/i);
+  if(m||roblox){
+    const name=m?m[1]:rest,game=findGame(name);
+    if(game)return join(game);
+    if(roblox||m[2])return {say:"I don't have "+name+" saved, so here's a Roblox search. To save it: add game "+name+" (its roblox.com link)",url:"https://www.roblox.com/discover/?Keyword="+enc(name),label:"Search Roblox"};
+  }
+  if((m=t.match(/^(?:get )?(?:directions to|navigate to|take me to) (.+)$/i)))return site("Getting directions to "+m[1]+".","https://www.google.com/maps/dir/?api=1&destination="+enc(m[1]));
+
+  if((m=t.match(/^(?:open|launch|go to)(?: the| my)? (.+?)(?: app| website)?$/i))){
+    const name=m[1].toLowerCase();
+    const hit=has(SITES,name)?name:name.length>4&&Object.keys(SITES).find(s=>oneTypo(name,s));
+    if(hit)return site("Opening "+hit+".",SITES[hit]);
+    if(/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(name))return site("Opening "+name+".","https://"+m[1]);
+    if(name.split(" ").length<=2&&!/email|inbox|calendar|timer|file/.test(name))return {say:"I don't know how to open "+m[1]+". If it has a website, say: open (the website address)"};
+  }
+  return null;
+}
+
+function perform(action){
+  if(action.act)action.act();
+  if(!action.url)return action.say;
+  const link=(href,label)=>{
+    const a=document.createElement("a");a.href=href;a.textContent=label;a.className="actionbutton";
+    if(/^https:/.test(href)){a.target="_blank";a.rel="noopener"}
+    a.style.display="inline-block";a.style.textDecoration="none";return a;
+  };
+  const now=link(action.url,"");document.body.appendChild(now);now.click();now.remove();
+  /* buttons in case the phone blocks the automatic open, which can happen with voice */
+  setTimeout(()=>{
+    const bubble=[...document.querySelectorAll("#chat .bubble")].pop();
+    bubble.appendChild(document.createElement("br"));
+    bubble.appendChild(link(action.url,action.label));
+    if(action.web)bubble.appendChild(link(action.web,"Use roblox.com"));
+  },0);
+  return action.say+"\nIf nothing opens, tap the button.";
+}
+
+const phrase=s=>clean(s).toLowerCase().replace(/[^a-z0-9 ]/g,"").trim();
+function command(q){
+  let m;
+  if(/^\s*(remember|save (this |my )?code)\b/i.test(q))return null;
+  if((m=q.match(/^\s*add game (.+?) (https:\/\/(?:www\.|web\.)?roblox\.com\/\S+|\d{5,})\s*$/i))){
+    const id=m[2].match(/(?:games\/|placeId=|^)(\d{5,})/i);
+    myGames[m[1].toLowerCase()]=id?id[1]:m[2];put("julia_games",myGames);
+    return "Saved. Say \"join "+m[1]+"\".";
+  }
+  if((m=q.match(/^\s*forget shortcut (.+)$/i))){
+    const p=phrase(m[1]);if(!has(shortcuts,p))return "I don't have that shortcut.";
+    delete shortcuts[p];put("julia_shortcuts",shortcuts);return "Forgotten.";
+  }
+  if(!/^\s*when i say .+? (say|reply|answer) /i.test(q)&&(m=q.match(/^\s*when i say (.+?),? (?:you )?((?:open|join|play|search|google|call|text|navigate|directions|take me|launch|go to|switch|turn)\b.+)$/i))){
+    if(!parse(m[2]))return "I can't do \""+m[2]+"\" yet. Say \"commands\" to see what I can do.";
+    shortcuts[phrase(m[1])]=m[2];put("julia_shortcuts",shortcuts);
+    return "Got it! When you say \""+m[1]+"\", I'll "+m[2]+".";
+  }
+  if(/^\s*when i say\b|^\s*forget when\b/i.test(q))return null;
+  const p=phrase(q),action=parse(has(shortcuts,p)?shortcuts[p]:q);
+  return action?perform(action):null;
+}
+
+const brain=window.localAnswer;
+window.localAnswer=q=>{const done=command(q);return done!==null?done:brain(q)};
+document.querySelector(".status").textContent="● Ready · v2";
+})();
+</script>
+</body>
+</html>
