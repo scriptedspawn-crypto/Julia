@@ -13,8 +13,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;height:100dvh;overflow:hidden}
 body.light{--bg:#eff8f1;--panel:#fff;--panel2:#e5f3e9;--green:#159b50;--green2:#087c3b;--text:#102519;--muted:#5e7666;--border:#c9dfd0;--user:#ccebd7}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
 #mainApp{height:100dvh;display:flex;flex-direction:column}
 .topbar{height:62px;flex-shrink:0;display:flex;align-items:center;gap:13px;padding:0 15px;border-bottom:1px solid var(--border);background:var(--panel)}
 .iconbtn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:24px}
@@ -74,11 +73,11 @@ button{cursor:pointer}
 .typing{color:var(--muted);font-style:italic}
 .connectionstatus{font-size:12px;color:var(--muted);margin:8px 0}
 .timerdisplay{font-size:27px;font-weight:bold;color:var(--green);margin:10px 0}
+.researchnote{font-size:12px;color:var(--muted);padding:9px;background:var(--panel);border-radius:9px;margin:8px 0}
 @media(min-width:700px){.chat{padding-left:25px;padding-right:25px}.settingsbody{padding-top:25px}}
 </style>
 </head>
 <body>
-
 <div id="mainApp">
 <header class="topbar">
 <button class="iconbtn" id="menuButton">☰</button>
@@ -86,7 +85,7 @@ button{cursor:pointer}
 <span class="status">● Ready</span>
 </header>
 <main class="chat" id="chat">
-<div class="welcome" id="welcome"><div class="logo">✦</div><h1 id="welcomeName">Hi, I'm Julia.</h1><p>I'm here to chat, answer questions, search for information, and help you with whatever you need.</p></div>
+<div class="welcome" id="welcome"><div class="logo">✦</div><h1 id="welcomeName">Hi, I'm Julia.</h1><p>I'm here to chat, answer questions, research information, and help you with whatever you need.</p></div>
 </main>
 <footer class="inputarea">
 <div class="inputbox">
@@ -94,7 +93,7 @@ button{cursor:pointer}
 <textarea id="messageInput" rows="1" placeholder="Message Julia..."></textarea>
 <button class="sendbtn" id="sendButton">↑</button>
 </div>
-<div class="hint">Julia can make mistakes. Check important information.</div>
+<div class="hint">Julia researches multiple sources when you ask a question. Always check important information.</div>
 </footer>
 </div>
 
@@ -104,9 +103,7 @@ button{cursor:pointer}
 <button class="drawerbutton" id="newChatButton">＋ New chat</button>
 <button class="drawerbutton" id="openSettings">⚙ Settings</button>
 <button class="drawerbutton" id="savedFactsButton">♡ What Julia remembers</button>
-<div class="drawerbottom">
-<button class="drawerbutton" id="clearChatButton">▤ Clear conversation</button>
-</div>
+<div class="drawerbottom"><button class="drawerbutton" id="clearChatButton">▤ Clear conversation</button></div>
 </aside>
 
 <section class="settingspage" id="settingsPage">
@@ -117,10 +114,7 @@ button{cursor:pointer}
 <section class="settingsection">
 <h3>Connections</h3>
 <p style="font-size:13px;color:var(--muted);line-height:1.5">Connect Google to let Julia work with Gmail and Calendar. Google will ask you to approve the permissions.</p>
-<div class="settingrow">
-<label for="googleClientId">Google OAuth Client ID<small>Required for Gmail and Calendar</small></label>
-<input id="googleClientId" type="text" placeholder="Paste Client ID">
-</div>
+<div class="settingrow"><label for="googleClientId">Google OAuth Client ID<small>Required for Gmail and Calendar</small></label><input id="googleClientId" type="text" placeholder="Paste Client ID"></div>
 <button class="actionbutton" id="saveClientId">Save Client ID</button>
 <div class="connectionstatus" id="googleStatus">Google is not connected.</div>
 <button class="actionbutton" id="connectGoogle">Connect Google services</button>
@@ -128,12 +122,16 @@ button{cursor:pointer}
 </section>
 
 <section class="settingsection">
+<h3>Research</h3>
+<p style="font-size:13px;color:var(--muted);line-height:1.5">Julia searches public web pages through a free reader service, Wikipedia, and YouTube. Public services can have limits and may occasionally be unavailable. No API key is required.</p>
+<div class="connectionstatus" id="researchStatus">Research is ready to use.</div>
+</section>
+
+<section class="settingsection">
 <h3>Timer</h3>
 <p style="font-size:13px;color:var(--muted)">Ask Julia to set a timer for 5 minutes, stop the timer, or check how much time is left.</p>
 <div class="timerdisplay" id="timerDisplay">00:00</div>
-<button class="actionbutton" id="timerStart">Start 1 minute</button>
-<button class="actionbutton" id="timerPause">Pause</button>
-<button class="actionbutton" id="timerReset">Reset</button>
+<button class="actionbutton" id="timerStart">Start 1 minute</button><button class="actionbutton" id="timerPause">Pause</button><button class="actionbutton" id="timerReset">Reset</button>
 </section>
 
 <section class="settingsection">
@@ -161,8 +159,7 @@ button{cursor:pointer}
 <section class="settingsection">
 <h3>Memory</h3>
 <p style="font-size:13px;color:var(--muted)">Memories are saved locally on this device.</p>
-<button class="actionbutton" id="viewMemory">View saved memories</button>
-<button class="actionbutton danger" id="clearMemory">Clear memories</button>
+<button class="actionbutton" id="viewMemory">View saved memories</button><button class="actionbutton danger" id="clearMemory">Clear memories</button>
 </section>
 
 <section class="settingsection">
@@ -177,43 +174,33 @@ button{cursor:pointer}
 const $=id=>document.getElementById(id);
 const defaults={userName:"",assistantName:"Julia",personality:"friendly",customPersonality:"",talkativeness:"normal",theme:"dark",voiceEnabled:false,voiceName:"",speechRate:1};
 let settings={...defaults};
-let messages=JSON.parse(localStorage.getItem("julia_chat")||"[]");
-let memories=JSON.parse(localStorage.getItem("julia_memories")||"[]");
-let voices=[];
+let messages=[];let memories=[];let voices=[];
+try{messages=JSON.parse(localStorage.getItem("julia_chat")||"[]")}catch(e){}
+try{memories=JSON.parse(localStorage.getItem("julia_memories")||"[]")}catch(e){}
+try{settings={...defaults,...JSON.parse(localStorage.getItem("julia_settings")||"{}")}}catch(e){}
 let googleToken=null,googleTokenExpiry=0;
 let timerInterval=null,timerRemaining=0,timerEnd=0,timerRunning=false;
 
-try{settings={...defaults,...JSON.parse(localStorage.getItem("julia_settings")||"{}")}}catch(e){}
 function saveSettings(){localStorage.setItem("julia_settings",JSON.stringify(settings))}
 function saveMessages(){localStorage.setItem("julia_chat",JSON.stringify(messages))}
 function saveMemories(){localStorage.setItem("julia_memories",JSON.stringify(memories))}
 function assistantName(){return settings.assistantName.trim()||"Julia"}
-
 function applySettings(){
 document.body.classList.toggle("light",settings.theme==="light");
-$("headerName").textContent=assistantName();
-$("welcomeName").textContent="Hi, I'm "+assistantName()+".";
-$("userName").value=settings.userName;
-$("assistantName").value=settings.assistantName;
-$("personality").value=settings.personality;
-$("customPersonality").value=settings.customPersonality;
+$("headerName").textContent=assistantName();$("welcomeName").textContent="Hi, I'm "+assistantName()+".";
+$("userName").value=settings.userName;$("assistantName").value=settings.assistantName;
+$("personality").value=settings.personality;$("customPersonality").value=settings.customPersonality;
 $("customPersonalityRow").style.display=settings.personality==="custom"?"flex":"none";
-$("talkativeness").value=settings.talkativeness;
-$("theme").value=settings.theme;
-$("voiceEnabled").checked=settings.voiceEnabled;
-$("speechRate").value=settings.speechRate;
-$("voiceSelect").value=settings.voiceName;
-$("googleClientId").value=localStorage.getItem("juliaGoogleClientId")||"";
+$("talkativeness").value=settings.talkativeness;$("theme").value=settings.theme;
+$("voiceEnabled").checked=settings.voiceEnabled;$("speechRate").value=settings.speechRate;
+$("voiceSelect").value=settings.voiceName;$("googleClientId").value=localStorage.getItem("juliaGoogleClientId")||"";
 }
 function openDrawer(){$("drawer").classList.add("open");$("overlay").classList.add("show")}
 function closeDrawer(){$("drawer").classList.remove("open");$("overlay").classList.remove("show")}
 function openSettings(){closeDrawer();$("settingsPage").classList.add("open");updateGoogleStatus()}
 function closeSettings(){$("settingsPage").classList.remove("open")}
-$("menuButton").onclick=openDrawer;
-$("closeMenu").onclick=closeDrawer;
-$("overlay").onclick=closeDrawer;
-$("openSettings").onclick=openSettings;
-$("backFromSettings").onclick=closeSettings;
+$("menuButton").onclick=openDrawer;$("closeMenu").onclick=closeDrawer;$("overlay").onclick=closeDrawer;
+$("openSettings").onclick=openSettings;$("backFromSettings").onclick=closeSettings;
 
 function addMessage(role,text,html=false){
 const welcome=$("welcome");if(welcome)welcome.style.display="none";
@@ -225,10 +212,7 @@ wrap.appendChild(bubble);$("chat").appendChild(wrap);$("chat").scrollTop=$("chat
 }
 function renderHistory(){
 $("chat").innerHTML="";
-if(!messages.length){
-$("chat").innerHTML='<div class="welcome" id="welcome"><div class="logo">✦</div><h1 id="welcomeName"></h1><p>I’m here to chat, answer questions, search for information, and help you with whatever you need.</p></div>';
-$("welcomeName").textContent="Hi, I'm "+assistantName()+".";return;
-}
+if(!messages.length){$("chat").innerHTML='<div class="welcome" id="welcome"><div class="logo">✦</div><h1 id="welcomeName"></h1><p>I’m here to chat, answer questions, research information, and help you with whatever you need.</p></div>';$("welcomeName").textContent="Hi, I'm "+assistantName()+".";return}
 messages.forEach(m=>addMessage(m.role,m.text));
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -267,11 +251,10 @@ if(/\b(how much|time left|remaining|check)\b/.test(l))return timerRunning?"Your 
 const m=l.match(/(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)/);
 if(m){let n=Number(m[1]),unit=m[2];let seconds=unit.startsWith("h")?n*3600:unit.startsWith("m")?n*60:n;startTimer(seconds);return "Your timer is set for "+m[1]+" "+unit+"."}
 if(/\b(start|begin)\b/.test(l)){startTimer(60);return "I've started a one-minute timer."}
-}
-return null;
+}return null;
 }
 
-/* GOOGLE PERMISSIONS */
+/* GOOGLE CONNECTION */
 function updateGoogleStatus(){$("googleStatus").textContent=googleToken&&Date.now()<googleTokenExpiry?"Google services connected for this session.":"Google services are not connected."}
 $("saveClientId").onclick=()=>{const id=$("googleClientId").value.trim();if(!id){alert("Paste your Google OAuth Client ID first.");return}localStorage.setItem("juliaGoogleClientId",id);alert("Client ID saved on this device.")};
 function getGoogleClientId(){return localStorage.getItem("juliaGoogleClientId")||$("googleClientId").value.trim()}
@@ -296,16 +279,145 @@ async function gmailSend(){const to=prompt("Who should Julia email? Enter their 
 async function calendarList(){const token=await ensureGoogle("https://www.googleapis.com/auth/calendar.readonly");const now=new Date().toISOString(),end=new Date(Date.now()+7*86400000).toISOString();const data=await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin="+encodeURIComponent(now)+"&timeMax="+encodeURIComponent(end)+"&maxResults=20",{headers:{Authorization:"Bearer "+token}});if(!data.items?.length)return "You have no upcoming calendar events in the next seven days.";return "Your upcoming calendar events:\n\n"+data.items.map((e,i)=>(i+1)+". "+e.summary+"\nWhen: "+(e.start.dateTime||e.start.date)).join("\n\n")}
 async function calendarCreate(){const title=prompt("What is the event called?");if(!title)return "Event creation cancelled.";const date=prompt("Enter the start date and time in this format: 2027-01-05T14:00:00");if(!date)return "Event creation cancelled.";const start=new Date(date);if(isNaN(start.getTime()))return "That date and time wasn't understood.";const end=new Date(start.getTime()+3600000);const description=prompt("Add a description? (Optional)")||"";if(!confirm("Create this calendar event?\n\n"+title+"\n"+start.toLocaleString()))return "I didn't create the event.";const token=await ensureGoogle("https://www.googleapis.com/auth/calendar.events");await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events",{method:"POST",scope:"https://www.googleapis.com/auth/calendar.events",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({summary:title,description,start:{dateTime:start.toISOString()},end:{dateTime:end.toISOString()}})});return "Created the calendar event: "+title+"."}
 async function calendarChange(remove=false){const token=await ensureGoogle("https://www.googleapis.com/auth/calendar.events");const now=new Date().toISOString(),end=new Date(Date.now()+30*86400000).toISOString();const data=await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin="+encodeURIComponent(now)+"&timeMax="+encodeURIComponent(end)+"&maxResults=30",{headers:{Authorization:"Bearer "+token}});const events=data.items||[];if(!events.length)return "I couldn't find any upcoming events to change.";const choices=events.map((e,i)=>(i+1)+". "+e.summary+" — "+(e.start.dateTime||e.start.date)).join("\n");const choice=Number(prompt("Which event do you want to "+(remove?"delete":"edit")+"?\n\n"+choices));if(!choice||!events[choice-1])return "No event selected.";const event=events[choice-1];if(remove){if(!confirm("Are you sure you want to delete "+event.summary+"?"))return "I didn't delete the event.";await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events/"+event.id,{method:"DELETE",scope:"https://www.googleapis.com/auth/calendar.events",headers:{Authorization:"Bearer "+token}});return "Deleted the event: "+event.summary+"."}const title=prompt("New event name:",event.summary)||event.summary;const oldStart=new Date(event.start.dateTime||event.start.date);const newDate=prompt("New start date and time (YYYY-MM-DDTHH:MM:SS):",oldStart.toISOString().slice(0,19));if(!newDate)return "Edit cancelled.";const start=new Date(newDate);if(isNaN(start.getTime()))return "That date wasn't understood.";const oldEnd=new Date(event.end.dateTime||event.end.date);const duration=Math.max(60000,oldEnd-oldStart);if(!confirm("Save these changes to "+title+"?"))return "I didn't change the event.";await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events/"+event.id,{method:"PATCH",scope:"https://www.googleapis.com/auth/calendar.events",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({summary:title,start:{dateTime:start.toISOString()},end:{dateTime:new Date(start.getTime()+duration).toISOString()}})});return "Updated your event: "+title+"."}
+async function connectedCommand(q){
+const l=q.toLowerCase();if(/\b(timer|countdown)\b/.test(l)){const r=timerCommand(q);if(r)return r}
+if(/\b(gmail|email|emails|inbox)\b/.test(l)){if(/\b(send|write|compose|email .* to)\b/.test(l))return await gmailSend();if(/\b(read|open|show me|contents|content)\b/.test(l))return await gmailRead(q.replace(/.*(?:read|open|show me)\s*/i,"").replace(/\b(gmail|email|emails|inbox)\b/gi,"").trim());return await gmailSearch(q.replace(/\b(search|find|look for|check|my|gmail|email|emails|inbox)\b/gi,"").trim())}
+if(/\b(calendar|schedule|event|appointment|meeting)\b/.test(l)){if(/\b(create|add|schedule|make|book)\b/.test(l))return await calendarCreate();if(/\b(delete|remove|cancel)\b/.test(l))return await calendarChange(true);if(/\b(edit|change|move|reschedule|update)\b/.test(l))return await calendarChange(false);return await calendarList()}return null;
+}
 
-async function connectedCommand(q){const l=q.toLowerCase();if(/\b(timer|countdown)\b/.test(l)){const r=timerCommand(q);if(r)return r}if(/\b(gmail|email|emails|inbox)\b/.test(l)){if(/\b(send|write|compose|email .* to)\b/.test(l))return await gmailSend();if(/\b(read|open|show me|contents|content)\b/.test(l))return await gmailRead(q.replace(/.*(?:read|open|show me)\s*/i,"").replace(/\b(gmail|email|emails|inbox)\b/gi,"").trim());return await gmailSearch(q.replace(/\b(search|find|look for|check|my|gmail|email|emails|inbox)\b/gi,"").trim())}if(/\b(calendar|schedule|event|appointment|meeting)\b/.test(l)){if(/\b(create|add|schedule|make|book)\b/.test(l))return await calendarCreate();if(/\b(delete|remove|cancel)\b/.test(l))return await calendarChange(true);if(/\b(edit|change|move|reschedule|update)\b/.test(l))return await calendarChange(false);return await calendarList()}return null}
-
-/* SEARCH */
-async function wikipediaSearch(query){const url="https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)+"&gsrlimit=10&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";const response=await fetch(url);if(!response.ok)throw new Error("Wikipedia search failed");const data=await response.json();return Object.values(data.query?.pages||{}).map(p=>({title:p.title,text:(p.extract||"").slice(0,650),url:"https://en.wikipedia.org/?curid="+p.pageid,source:"Wikipedia"}))}
-async function youtubeSearch(query){const instances=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://invidious.privacyredirect.com"];for(const instance of instances){try{const response=await fetch(instance+"/api/v1/search?q="+encodeURIComponent(query)+"&type=video");if(!response.ok)continue;const data=await response.json();const results=data.filter(x=>x.type==="video").slice(0,10).map(v=>({title:v.title,text:"YouTube video by "+(v.author||"unknown creator"),url:"https://www.youtube.com/watch?v="+v.videoId,source:"YouTube"}));if(results.length)return results}catch(e){}}return []}
-async function searchAndAnswer(query){const area=addMessage("assistant","Searching for information...");try{const settled=await Promise.allSettled([wikipediaSearch(query),youtubeSearch(query)]);const wiki=settled[0].status==="fulfilled"?settled[0].value:[],youtube=settled[1].status==="fulfilled"?settled[1].value:[];let html="<p><b>Here's what I found for:</b> "+escapeHTML(query)+"</p><p><b>Results retrieved:</b> "+wiki.length+" Wikipedia and "+youtube.length+" YouTube.</p>";html+='<p><b>Google:</b> <a href="https://www.google.com/search?q='+encodeURIComponent(query)+'" target="_blank" rel="noopener">View Google results</a>.</p>';[...wiki,...youtube].forEach(r=>{html+='<div class="searchresult"><a href="'+escapeHTML(r.url)+'" target="_blank" rel="noopener">'+escapeHTML(r.title)+'</a><small>'+escapeHTML(r.source)+'</small><p>'+escapeHTML(r.text)+'</p></div>'});if(!wiki.length&&!youtube.length)html+="<p>I couldn't retrieve results right now. Try again later.</p>";area.innerHTML=html;return area.innerText}catch(e){return "I couldn't complete that search right now. Please try again."}}
+/* FREE MULTI-SOURCE RESEARCH */
+const JINA="https://r.jina.ai/";
+function cleanText(s){return String(s||"").replace(/\s+/g," ").trim()}
+async function readWithJina(url){
+const response=await fetch(JINA+url,{headers:{"Accept":"text/plain","X-Return-Format":"text"},signal:AbortSignal.timeout(18000)});
+if(!response.ok)throw new Error("Reader returned "+response.status);
+return (await response.text()).slice(0,12000);
+}
+function extractLinks(markdown,source,query){
+const found=[],seen=new Set();
+const re=/\[([^\]]{3,180})\]\((https?:\/\/[^)\s]+)\)/g;let m;
+while((m=re.exec(markdown))!==null){
+let title=cleanText(m[1]),url=m[2].replace(/&amp;/g,"&");
+if(!title||seen.has(url))continue;
+if(/google\.com\/(search|url)|bing\.com\/(search|ck)|duckduckgo\.com\/(html|l\/)|accounts\.google|youtube\.com\/results/.test(url))continue;
+if(/^(images|videos|maps|news|shopping|settings|sign in|feedback)$/i.test(title))continue;
+if(url.startsWith("https://r.jina.ai/"))continue;
+seen.add(url);found.push({title,url,source,text:""});
+if(found.length>=7)break;
+}
+return found;
+}
+async function searchEngine(engine,query){
+let url;
+if(engine==="Google")url="https://www.google.com/search?q="+encodeURIComponent(query);
+if(engine==="Bing")url="https://www.bing.com/search?q="+encodeURIComponent(query);
+if(engine==="DuckDuckGo")url="https://html.duckduckgo.com/html/?q="+encodeURIComponent(query);
+const text=await readWithJina(url);
+return extractLinks(text,engine,query);
+}
+async function wikipediaSearch(query){
+const url="https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)+"&gsrlimit=6&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";
+const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+if(!response.ok)throw new Error("Wikipedia search failed");
+const data=await response.json();
+return Object.values(data.query?.pages||{}).map(p=>({title:p.title,text:(p.extract||"").slice(0,1200),url:"https://en.wikipedia.org/?curid="+p.pageid,source:"Wikipedia"}));
+}
+async function youtubeSearch(query){
+const instances=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://invidious.privacyredirect.com"];
+for(const instance of instances){
+try{
+const response=await fetch(instance+"/api/v1/search?q="+encodeURIComponent(query)+"&type=video",{signal:AbortSignal.timeout(12000)});
+if(!response.ok)continue;
+const data=await response.json();
+const results=data.filter(x=>x.type==="video").slice(0,5).map(v=>({title:v.title,text:"YouTube video by "+(v.author||"unknown creator")+". "+(v.description||"").slice(0,350),url:"https://www.youtube.com/watch?v="+v.videoId,source:"YouTube"}));
+if(results.length)return results;
+}catch(e){}
+}
+return [];
+}
+async function retrievePages(results){
+const selected=results.filter(r=>r.source!=="Wikipedia"&&r.source!=="YouTube").slice(0,5);
+const pages=await Promise.allSettled(selected.map(async r=>{
+const text=await readWithJina(r.url);
+r.text=cleanText(text.replace(/^Title:.*$/gmi,"").replace(/^URL Source:.*$/gmi,"").replace(/^Markdown Content:.*$/gmi,"")).slice(0,1800);
+return r;
+}));
+return pages.filter(x=>x.status==="fulfilled").map(x=>x.value);
+}
+function meaningfulWords(text){
+const stop=new Set("the and for that with this from have were was are has had not but you your their they them then than into about over under after before what when where why how who which will would could should can may might also some more most many much very does did its it's our out use used using based according says said".split(" "));
+return (text.toLowerCase().match(/[a-z][a-z0-9'-]{3,}/g)||[]).filter(w=>!stop.has(w));
+}
+function compareSources(results){
+const docs=results.filter(r=>r.text&&r.text.length>100);
+if(!docs.length)return "I found search listings, but couldn't retrieve enough readable page text to compare the sources.";
+const counts={};docs.forEach(r=>{const unique=new Set(meaningfulWords(r.text));unique.forEach(w=>counts[w]=(counts[w]||0)+1)});
+const common=Object.entries(counts).filter(([w,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,9).map(x=>x[0]);
+const groups={};docs.forEach(r=>{groups[r.source]=(groups[r.source]||0)+1});
+const groupText=Object.entries(groups).map(([s,n])=>s+": "+n).join(", ");
+let out="I retrieved readable text from "+docs.length+" pages ("+groupText+").";
+if(common.length)out+="\n\nTopics or terms appearing across multiple pages: "+common.join(", ")+".";
+else out+="\n\nThe retrieved pages did not share enough repeated terms to identify a clear common theme.";
+out+="\n\nThis is a basic text comparison, not a verification of factual accuracy. Read the source links below, especially where sources disagree.";
+return out;
+}
+async function searchAndAnswer(query){
+const area=addMessage("assistant","Searching Google, Bing, DuckDuckGo, Wikipedia, and YouTube. Then I'll try to read and compare the results...");
+area.classList.add("typing");
+const tasks=await Promise.allSettled([
+searchEngine("Google",query),searchEngine("Bing",query),searchEngine("DuckDuckGo",query),wikipediaSearch(query),youtubeSearch(query)
+]);
+const names=["Google","Bing","DuckDuckGo","Wikipedia","YouTube"];
+let results=[];
+tasks.forEach((task,i)=>{if(task.status==="fulfilled")results.push(...task.value);});
+const counts={};results.forEach(r=>counts[r.source]=(counts[r.source]||0)+1);
+area.textContent="I found results. Reading pages so I can compare them...";
+const readable=await retrievePages(results);
+const wiki=results.filter(r=>r.source==="Wikipedia");
+const videos=results.filter(r=>r.source==="YouTube");
+const all=[...readable,...wiki,...videos];
+let html="<p><b>Research question:</b> "+escapeHTML(query)+"</p>";
+html+='<div class="researchnote"><b>Search results found:</b> '+names.map(n=>escapeHTML(n)+" "+(counts[n]||0)).join(" · ")+'</div>';
+html+="<p><b>Comparison of retrieved pages</b></p><p>"+escapeHTML(compareSources(readable))+"</p>";
+if(!readable.length)html+='<p class="researchnote">The free reader could not retrieve full page text this time. Search listings and links are still shown where available. Try again or open a source directly.</p>';
+html+="<p><b>Web pages Julia found</b></p>";
+if(readable.length){
+readable.slice(0,8).forEach(r=>{html+='<div class="searchresult"><a href="'+escapeHTML(r.url)+'" target="_blank" rel="noopener">'+escapeHTML(r.title)+'</a><small>'+escapeHTML(r.source)+' · Page text retrieved</small><p>'+escapeHTML(r.text.slice(0,500))+'</p></div>'});
+}else{
+results.filter(r=>r.source!=="Wikipedia"&&r.source!=="YouTube").slice(0,10).forEach(r=>{html+='<div class="searchresult"><a href="'+escapeHTML(r.url)+'" target="_blank" rel="noopener">'+escapeHTML(r.title)+'</a><small>'+escapeHTML(r.source)+' · Search listing</small></div>'});
+}
+if(wiki.length){html+="<p><b>Wikipedia</b></p>";wiki.slice(0,5).forEach(r=>{html+='<div class="searchresult"><a href="'+escapeHTML(r.url)+'" target="_blank" rel="noopener">'+escapeHTML(r.title)+'</a><small>Wikipedia</small><p>'+escapeHTML(r.text)+'</p></div>'})}
+if(videos.length){html+="<p><b>YouTube videos</b></p>";videos.slice(0,5).forEach(r=>{html+='<div class="searchresult"><a href="'+escapeHTML(r.url)+'" target="_blank" rel="noopener">'+escapeHTML(r.title)+'</a><small>YouTube</small><p>'+escapeHTML(r.text)+'</p></div>'})}
+if(!all.length)html+="<p>I couldn't retrieve results from the public search services. They may be temporarily unavailable or blocking requests.</p>";
+html+='<div class="researchnote">Julia uses free public search access. Results can be incomplete, and the comparison looks for overlapping terms rather than independently proving that a claim is true.</div>';
+area.classList.remove("typing");area.innerHTML=html;
+const plain=area.innerText;
+messages.push({role:"assistant",text:plain});saveMessages();speak("I finished searching. I found "+results.length+" results and retrieved readable text from "+readable.length+" web pages.");
+return plain;
+}
 
 /* CHAT */
-async function sendMessage(){const input=$("messageInput"),q=input.value.trim();if(!q)return;input.value="";input.style.height="auto";addMessage("user",q);messages.push({role:"user",text:q});saveMessages();const typing=addMessage("assistant","Thinking...");typing.classList.add("typing");let answer;try{const quick=localAnswer(q);if(quick!==null)answer=quick;else{const connected=await connectedCommand(q);if(connected!==null)answer=connected;else if(/\b(search|look up|find|research|latest|news|information about|who is|what is|where is)\b/i.test(q))answer=await searchAndAnswer(q);else answer="I can chat, search Wikipedia and YouTube, remember facts, run timers, and work with Gmail and Google Calendar once Google services are connected. Try asking me to check your calendar, search your inbox, or set a timer."}}catch(e){answer="I couldn't complete that action: "+e.message}typing.textContent=answer;typing.classList.remove("typing");messages.push({role:"assistant",text:answer});saveMessages();speak(answer)}
+function shouldResearch(q){
+const l=q.toLowerCase().trim();
+if(/^(thanks|thank you|ok|okay|cool|lol|haha|good bot|good job)\b/.test(l))return false;
+if(/\b(search|look up|find|research|latest|news|sources|compare|according to|what happened|who is|what is|where is|when did|why did|how does|how do|tell me about|explain|information about)\b/i.test(l))return true;
+if(l.endsWith("?")&&l.split(/\s+/).length>=4)return true;
+return false;
+}
+async function sendMessage(){
+const input=$("messageInput"),q=input.value.trim();if(!q)return;
+input.value="";input.style.height="auto";addMessage("user",q);
+messages.push({role:"user",text:q});saveMessages();
+const quick=localAnswer(q);if(quick!==null){addMessage("assistant",quick);messages.push({role:"assistant",text:quick});saveMessages();speak(quick);return}
+const typing=addMessage("assistant","Thinking...");typing.classList.add("typing");
+try{
+const connected=await connectedCommand(q);
+if(connected!==null){typing.classList.remove("typing");typing.textContent=connected;messages.push({role:"assistant",text:connected});saveMessages();speak(connected);return}
+if(shouldResearch(q)){typing.remove();await searchAndAnswer(q);return}
+const fallback="I'm here! I can chat about simple things, remember facts, set timers, and help with Gmail and Calendar. If you ask me a question, I can search several public sources and compare the information I find.";
+typing.classList.remove("typing");typing.textContent=fallback;messages.push({role:"assistant",text:fallback});saveMessages();speak(fallback);
+}catch(e){typing.classList.remove("typing");typing.textContent="I couldn't complete that request: "+e.message;messages.push({role:"assistant",text:typing.textContent});saveMessages()}
+}
 $("sendButton").onclick=sendMessage;
 $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
 $("messageInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px"});
