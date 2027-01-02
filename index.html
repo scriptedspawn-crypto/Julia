@@ -743,5 +743,32 @@ const older=window.shouldResearch;
 window.shouldResearch=q=>/\?\s*$|^(who|what|whats|where|when|why|how|which|is|are|was|were|does|do|did|can)\b/i.test(q.trim())||older(q);
 })();
 </script>
+<script>
+/* Fixes typos in the words Julia's commands and answers depend on */
+(function(){
+"use strict";
+const VOCAB="what when where which who how why timer time date today minute minutes second seconds hour hours start stop pause reset cancel calendar schedule event meeting appointment email inbox search send read joke flip coin roll dice random number between calculate plus minus times divided percent capital france england spain italy germany canada mexico japan china india russia brazil christmas halloween until miles meters feet inches pounds celsius fahrenheit hello goodbye thanks thank help name your remember favorite create delete change many much days week year planets color water boiling point".split(" ");
+const REAL="form tine tire date data mine time line here there them then than went want well will with wait wheat white while hell help held call cold come some same made make more most much such star stop step shop show slow snow send sent lend read real road load dead dear year your yours four hour sour tour pour bank back book look cook took good food wood word work fork pork park dark mark make lake take cake bake wake wave have gave give live love move more core cure sure pure".split(" ");
+function oneTypo(a,b){
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  const x=a.slice(i),y=b.slice(i);
+  return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2));
+}
+function fixTypos(text){
+  return text.replace(/[A-Za-z]+/g,word=>{
+    const w=word.toLowerCase();
+    if(w.length<4||VOCAB.includes(w)||REAL.includes(w))return word;
+    return VOCAB.find(v=>v.length>3&&v[0]===w[0]&&oneTypo(w,v))||word;
+  });
+}
+/* Never change what you ask Julia to save */
+const keep=q=>/^\s*(remember|when i say|forget when)\b/i.test(q);
+const brain=window.localAnswer,connected=window.connectedCommand;
+window.localAnswer=q=>brain(keep(q)?q:fixTypos(q));
+window.connectedCommand=q=>connected(/\b(gmail|e?mail|inbox)\b/i.test(q)?q:fixTypos(q));
+window.fixTypos=fixTypos;
+})();
+</script>
 </body>
 </html>
