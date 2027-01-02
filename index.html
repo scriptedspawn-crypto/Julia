@@ -712,6 +712,13 @@ async function research(question){
   const done=await Promise.allSettled(jobs);
   const seen=new Set(),docs=[];
   done.forEach(j=>{if(j.status==="fulfilled")j.value.forEach(d=>{if(!seen.has(d.url)){seen.add(d.url);docs.push(d)}})});
+  /* Under 100 so far: also search each keyword by itself. Unrelated pages are filtered out later. */
+  if(done[0].status==="fulfilled"){
+    for(const word of key.split(" ").concat(query)){
+      if(docs.length>=100)break;
+      try{(await wikiAll(word)).forEach(d=>{if(!seen.has(d.url)){seen.add(d.url);docs.push({...d,rank:500})}})}catch(x){break}
+    }
+  }
   const found=["Wikipedia","DuckDuckGo","Bing","Google","YouTube","Reddit"].map((n,i)=>n+": "+((done[i].status==="fulfilled"&&done[i].value.length)||"none")).join(" · ");
   const links=[["Google","https://www.google.com/search?q="],["YouTube","https://www.youtube.com/results?search_query="],["Reddit","https://www.reddit.com/search/?q="]].map(x=>'<a href="'+x[1]+e+'" target="_blank" rel="noopener">Search '+x[0]+"</a>").join(" · ");
   const count={short:2,normal:3,detailed:6}[settings.talkativeness]||3;
